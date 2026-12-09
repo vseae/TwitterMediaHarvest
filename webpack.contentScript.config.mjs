@@ -15,6 +15,8 @@ export default (env, argv) => {
     entry: {
       main: resolve('./src/contentScript/main.ts'),
     },
+    // Content scripts have no script tag for Webpack to resolve chunks from.
+    output: { asyncChunks: false },
     plugins: [new MiniCssExtractPlugin()],
     module: {
       rules: [

@@ -9,20 +9,21 @@ import {
   FilenameSetting,
 } from '#domain/valueObjects/filenameSetting'
 import PatternToken from '#enums/patternToken'
-import { isProduction } from '#helpers/env'
 import type { IStorageProxy } from '#libs/storageProxy'
 import type { V4FilenameSettings } from '#schema'
 
 const defaultV4FilenameSettings = new FilenameSetting({
-  directory: isProduction ? 'twitter_media_harvest' : 'mh-dev',
+  directory: 'twitter_media_harvest',
   noSubDirectory: false,
   filenamePattern: [
     PatternToken.Account,
+    PatternToken.TweetDatetime,
     PatternToken.TweetId,
+    PatternToken.TweetContent,
     PatternToken.Serial,
   ],
   groupBy: AggregationToken.Account,
-  fileAggregation: false,
+  fileAggregation: true,
 })
 
 export class V4FilenameSettingsRepository implements ISettingsVORepository<FilenameSetting> {
