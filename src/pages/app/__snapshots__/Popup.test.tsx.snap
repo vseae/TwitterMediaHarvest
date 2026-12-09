@@ -58,6 +58,22 @@ exports[`unit test for Popup app component can render properly 1`] = `
       </div>
     </div>
     <div
+      class="chakra-stack css-7i29ic"
+    >
+      <button
+        class="chakra-button css-4xx2wk"
+        type="button"
+      >
+        Translated&lt;downloadTasks_Download browsed posts&gt;
+      </button>
+      <button
+        class="chakra-button css-4xx2wk"
+        type="button"
+      >
+        Translated&lt;downloadTasks_Download tasks&gt;
+      </button>
+    </div>
+    <div
       class="chakra-stack css-1i9xnlj"
     >
       <div

@@ -5,6 +5,7 @@
  */
 import type { DownloadConfig } from '#domain/valueObjects/downloadConfig'
 import type { DownloadTarget } from '#domain/valueObjects/downloadTarget'
+import type { DownloadTransfer } from '#domain/valueObjects/downloadTask'
 import type { TweetInfo } from '#domain/valueObjects/tweetInfo'
 import type { AsyncUseCase } from './base'
 
@@ -13,7 +14,9 @@ export type DownloadMediaFileCommand = {
 }
 
 export interface DownloadMediaFileUseCase
-  extends AsyncUseCase<DownloadMediaFileCommand, void>, DomainEventSource {
+  extends
+    AsyncUseCase<DownloadMediaFileCommand, DownloadTransfer | void>,
+    DomainEventSource {
   isOk: boolean
 }
 

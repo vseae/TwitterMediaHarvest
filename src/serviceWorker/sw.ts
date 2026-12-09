@@ -9,6 +9,7 @@ import { getEventPublisher } from '#infra/eventPublisher'
 import { init as initMonitor } from '#monitor'
 import { clientRepo, downloadRepo, tweetResponseCache } from '#provider'
 import { getRuntimeId } from '#utils/runtime'
+import { downloadQueueAlarm, wakeDownloadQueue } from './downloadTasks'
 import handleDownloadChanged from './handlers/handleDownloadChanged'
 import handleNotificationButtonClicked from './handlers/handleNotificationButtonClicked'
 import handleNotificationClicked from './handlers/handleNotificationClicked'
@@ -40,6 +41,16 @@ Browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 })
 
 Browser.runtime.onInstalled.addListener(handleRuntimeInstalled(eventPublisher))
+Browser.runtime.onStartup.addListener(wakeDownloadQueue)
+Browser.downloads.onChanged.addListener(delta => {
+  if (
+    delta.state?.current === 'complete' ||
+    delta.state?.current === 'interrupted' ||
+    delta.paused
+  ) {
+    wakeDownloadQueue()
+  }
+})
 Browser.downloads.onChanged.addListener(
   handleDownloadChanged(
     downloadRepo,
@@ -61,6 +72,7 @@ alarms.create(AlarmName.EvictTweetCache, {
   periodInMinutes: __DEV__ ? 5 : 1440,
 })
 alarms.onAlarm.addListener(async alarm => {
+  if (alarm.name === downloadQueueAlarm) wakeDownloadQueue()
   if (alarm.name === AlarmName.EvictTweetCache) {
     /* eslint-disable no-console */
     if (__DEV__) console.time('Evict tweet cache')

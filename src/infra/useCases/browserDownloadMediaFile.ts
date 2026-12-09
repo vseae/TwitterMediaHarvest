@@ -11,6 +11,7 @@ import type {
 } from '#domain/useCases/downloadMediaFile'
 import { DownloadConfig } from '#domain/valueObjects/downloadConfig'
 import { DownloadTarget } from '#domain/valueObjects/downloadTarget'
+import type { DownloadTransfer } from '#domain/valueObjects/downloadTask'
 import type { TweetInfo } from '#domain/valueObjects/tweetInfo'
 import ConflictAction from '#enums/ConflictAction'
 import { downloadConfigToBrowserDownloadOptions } from '#mappers/downloadConfig'
@@ -50,26 +51,41 @@ export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
    * @fires BrowserDownloadDispatched - When the download operation is dispatched successfully.
    * @fires BrowserDownloadFailed - When the download operation is failed.
    */
-  async process(command: DownloadMediaFileCommand): Promise<void> {
+  async process(command: DownloadMediaFileCommand): Promise<DownloadTransfer> {
     const config =
       command.target instanceof DownloadTarget
         ? this.downloadTargetToConfig(command.target)
         : command.target
 
-    const downloadId = await downloads.download(
-      downloadConfigToBrowserDownloadOptions(config)
-    )
+    let downloadId: number | undefined
+    let failure: unknown
+    try {
+      downloadId = await downloads.download(
+        downloadConfigToBrowserDownloadOptions(config)
+      )
+    } catch (error) {
+      failure = error
+    }
 
     if (isDownloadFailed(downloadId)) {
+      const reason =
+        failure instanceof Error
+          ? failure
+          : typeof failure === 'string'
+            ? failure
+            : (runtime.lastError?.message ?? 'Failed to download')
       this.#events.push(
         new BrowserDownloadIsFailed({
-          reason: (runtime.lastError as Error) ?? 'Failed to download',
+          reason,
           config: config,
           tweetInfo: this.targetTweet,
         })
       )
       this.#ok = false
-      return
+      return {
+        state: 'failed',
+        error: typeof reason === 'string' ? reason : reason.message,
+      }
     }
 
     this.#events.push(
@@ -79,6 +95,7 @@ export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
         tweetInfo: this.targetTweet,
       })
     )
+    return { state: 'downloading', downloadId }
   }
 }
 

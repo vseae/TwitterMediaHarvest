@@ -9,6 +9,8 @@ export const enum WebExtAction {
   CheckDownloadHistory = 'check-download-history',
   CaptureResponse = 'capture-response',
   RequestTransactionId = 'request-tx-id',
+  ReadBrowsedMediaPosts = 'read-browsed-media-posts',
+  DownloadTasks = 'download-tasks',
 }
 
 export type WebExtMessageObject<

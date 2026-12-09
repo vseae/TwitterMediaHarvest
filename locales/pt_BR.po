@@ -686,3 +686,134 @@ msgstr "Reportar problemas"
 msgctxt "popup"
 msgid "Video thumbnail"
 msgstr "Miniatura do vídeo"
+
+#: src/pages/app/DownloadTasks.tsx:401
+msgctxt "downloadTasks"
+msgid "{{completed}} of {{total}} files complete"
+msgstr "{{completed}} de {{total}} arquivos concluídos"
+
+#: src/pages/app/DownloadTasks.tsx:407
+msgctxt "downloadTasks"
+msgid "{{count}} posts could not be prepared"
+msgstr "Não foi possível preparar {{count}} publicações"
+
+#: src/pages/app/DownloadTasks.tsx:171
+msgctxt "downloadTasks"
+msgid "{{count}} selected"
+msgstr "{{count}} selecionadas"
+
+#: src/pages/app/DownloadTasks.tsx:442
+msgctxt "downloadTasks"
+msgid "Complete"
+msgstr "Concluído"
+
+#: src/pages/app/DownloadTasks.tsx:356
+msgctxt "downloadTasks"
+msgid "Download batch"
+msgstr "Download em lote"
+
+#: src/pages/app/DownloadTasks.tsx:50
+#: src/pages/app/Popup.tsx:257
+msgctxt "downloadTasks"
+msgid "Download browsed posts"
+msgstr "Baixar publicações visualizadas"
+
+#: src/pages/app/DownloadTasks.tsx:51
+#: src/pages/app/DownloadTasks.tsx:55
+#: src/pages/app/Popup.tsx:264
+msgctxt "downloadTasks"
+msgid "Download tasks"
+msgstr "Tarefas de download"
+
+#: src/pages/app/DownloadTasks.tsx:440
+msgctxt "downloadTasks"
+msgid "Downloading"
+msgstr "Baixando"
+
+#: src/pages/app/DownloadTasks.tsx:443
+msgctxt "downloadTasks"
+msgid "Failed"
+msgstr "Falhou"
+
+#: src/pages/app/DownloadTasks.tsx:237
+msgctxt "downloadTasks"
+msgid "Has download history"
+msgstr "No histórico de downloads"
+
+#: src/pages/app/DownloadTasks.tsx:498
+msgctxt "downloadTasks"
+msgid "Loading download tasks"
+msgstr "Carregando tarefas de download"
+
+#: src/pages/app/DownloadTasks.tsx:306
+msgctxt "downloadTasks"
+msgid "No download tasks yet."
+msgstr "Ainda não há tarefas de download."
+
+#: src/pages/app/DownloadTasks.tsx:141
+msgctxt "downloadTasks"
+msgid "No media posts have been loaded on this page yet."
+msgstr "Esta página ainda não carregou publicações com mídia."
+
+#: src/pages/app/DownloadTasks.tsx:132
+msgctxt "downloadTasks"
+msgid "Open an X timeline, search, bookmarks, or a profile to collect media posts."
+msgstr ""
+"Abra a página inicial, a busca, os itens salvos ou um perfil no X para "
+"coletar publicações com mídia."
+
+#: src/pages/app/DownloadTasks.tsx:372
+msgctxt "downloadTasks"
+msgid "Pause"
+msgstr "Pausar"
+
+#: src/pages/app/DownloadTasks.tsx:365
+#: src/pages/app/DownloadTasks.tsx:441
+msgctxt "downloadTasks"
+msgid "Paused"
+msgstr "Pausado"
+
+#: src/pages/app/DownloadTasks.tsx:179
+msgctxt "downloadTasks"
+msgid "Preparing files"
+msgstr "Preparando arquivos"
+
+#: src/pages/app/DownloadTasks.tsx:438
+msgctxt "downloadTasks"
+msgid "Queued"
+msgstr "Na fila"
+
+#: src/pages/app/DownloadTasks.tsx:381
+msgctxt "downloadTasks"
+msgid "Resume"
+msgstr "Retomar"
+
+#: src/pages/app/DownloadTasks.tsx:391
+msgctxt "downloadTasks"
+msgid "Retry failed files"
+msgstr "Tentar novamente os arquivos com falha"
+
+#: src/pages/app/DownloadTasks.tsx:167
+msgctxt "downloadTasks"
+msgid "Select all posts"
+msgstr "Selecionar todas as publicações"
+
+#: src/pages/app/DownloadTasks.tsx:444
+msgctxt "downloadTasks"
+msgid "Sent to Aria2"
+msgstr "Enviado ao Aria2"
+
+#: src/pages/app/DownloadTasks.tsx:182
+msgctxt "downloadTasks"
+msgid "Start download"
+msgstr "Iniciar download"
+
+#: src/pages/app/DownloadTasks.tsx:439
+msgctxt "downloadTasks"
+msgid "Submitting"
+msgstr "Enviando"
+
+#: src/pages/app/DownloadTasks.tsx:296
+msgctxt "downloadTasks"
+msgid "The batch is saved. You can close the X tab."
+msgstr "O lote foi salvo. Você pode fechar a aba do X."

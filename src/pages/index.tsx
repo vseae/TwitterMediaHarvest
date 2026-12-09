@@ -19,6 +19,7 @@ import {
   usageStatisticsRepo,
   warningSettingsRepo,
 } from '#provider'
+import { DownloadTasks } from './app/DownloadTasks'
 import Options from './app/Options'
 import Popup from './app/Popup'
 import './main.sass'
@@ -53,6 +54,21 @@ switch (params.get('tab')) {
       </React.StrictMode>
     )
     break
+
+  case 'download-tasks': {
+    body.removeAttribute('style')
+    const sourceTab = params.get('sourceTab')
+    const sourceTabId =
+      sourceTab && /^\d+$/.test(sourceTab) ? Number(sourceTab) : undefined
+    root.render(
+      <React.StrictMode>
+        <ChakraProvider theme={theme}>
+          <DownloadTasks sourceTabId={sourceTabId} />
+        </ChakraProvider>
+      </React.StrictMode>
+    )
+    break
+  }
 
   default:
     body.removeAttribute('style')

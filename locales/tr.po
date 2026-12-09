@@ -682,3 +682,134 @@ msgstr "Sorun bildir"
 msgctxt "popup"
 msgid "Video thumbnail"
 msgstr "Video küçük resmi"
+
+#: src/pages/app/DownloadTasks.tsx:401
+msgctxt "downloadTasks"
+msgid "{{completed}} of {{total}} files complete"
+msgstr "{{total}} dosyadan {{completed}} tanesi tamamlandı"
+
+#: src/pages/app/DownloadTasks.tsx:407
+msgctxt "downloadTasks"
+msgid "{{count}} posts could not be prepared"
+msgstr "{{count}} gönderi hazırlanamadı"
+
+#: src/pages/app/DownloadTasks.tsx:171
+msgctxt "downloadTasks"
+msgid "{{count}} selected"
+msgstr "{{count}} seçildi"
+
+#: src/pages/app/DownloadTasks.tsx:442
+msgctxt "downloadTasks"
+msgid "Complete"
+msgstr "Tamamlandı"
+
+#: src/pages/app/DownloadTasks.tsx:356
+msgctxt "downloadTasks"
+msgid "Download batch"
+msgstr "Toplu indirme"
+
+#: src/pages/app/DownloadTasks.tsx:50
+#: src/pages/app/Popup.tsx:257
+msgctxt "downloadTasks"
+msgid "Download browsed posts"
+msgstr "Görüntülenen gönderileri indir"
+
+#: src/pages/app/DownloadTasks.tsx:51
+#: src/pages/app/DownloadTasks.tsx:55
+#: src/pages/app/Popup.tsx:264
+msgctxt "downloadTasks"
+msgid "Download tasks"
+msgstr "İndirme görevleri"
+
+#: src/pages/app/DownloadTasks.tsx:440
+msgctxt "downloadTasks"
+msgid "Downloading"
+msgstr "İndiriliyor"
+
+#: src/pages/app/DownloadTasks.tsx:443
+msgctxt "downloadTasks"
+msgid "Failed"
+msgstr "Başarısız"
+
+#: src/pages/app/DownloadTasks.tsx:237
+msgctxt "downloadTasks"
+msgid "Has download history"
+msgstr "İndirme geçmişinde var"
+
+#: src/pages/app/DownloadTasks.tsx:498
+msgctxt "downloadTasks"
+msgid "Loading download tasks"
+msgstr "İndirme görevleri yükleniyor"
+
+#: src/pages/app/DownloadTasks.tsx:306
+msgctxt "downloadTasks"
+msgid "No download tasks yet."
+msgstr "Henüz indirme görevi yok."
+
+#: src/pages/app/DownloadTasks.tsx:141
+msgctxt "downloadTasks"
+msgid "No media posts have been loaded on this page yet."
+msgstr "Bu sayfada henüz medya içeren gönderi yüklenmedi."
+
+#: src/pages/app/DownloadTasks.tsx:132
+msgctxt "downloadTasks"
+msgid "Open an X timeline, search, bookmarks, or a profile to collect media posts."
+msgstr ""
+"Medya içeren gönderileri toplamak için X'te ana akışı, arama sonuçlarını, "
+"yer işaretlerini veya bir profili açın."
+
+#: src/pages/app/DownloadTasks.tsx:372
+msgctxt "downloadTasks"
+msgid "Pause"
+msgstr "Duraklat"
+
+#: src/pages/app/DownloadTasks.tsx:365
+#: src/pages/app/DownloadTasks.tsx:441
+msgctxt "downloadTasks"
+msgid "Paused"
+msgstr "Duraklatıldı"
+
+#: src/pages/app/DownloadTasks.tsx:179
+msgctxt "downloadTasks"
+msgid "Preparing files"
+msgstr "Dosyalar hazırlanıyor"
+
+#: src/pages/app/DownloadTasks.tsx:438
+msgctxt "downloadTasks"
+msgid "Queued"
+msgstr "Sırada"
+
+#: src/pages/app/DownloadTasks.tsx:381
+msgctxt "downloadTasks"
+msgid "Resume"
+msgstr "Sürdür"
+
+#: src/pages/app/DownloadTasks.tsx:391
+msgctxt "downloadTasks"
+msgid "Retry failed files"
+msgstr "Başarısız dosyaları yeniden dene"
+
+#: src/pages/app/DownloadTasks.tsx:167
+msgctxt "downloadTasks"
+msgid "Select all posts"
+msgstr "Tüm gönderileri seç"
+
+#: src/pages/app/DownloadTasks.tsx:444
+msgctxt "downloadTasks"
+msgid "Sent to Aria2"
+msgstr "Aria2'ye gönderildi"
+
+#: src/pages/app/DownloadTasks.tsx:182
+msgctxt "downloadTasks"
+msgid "Start download"
+msgstr "İndirmeyi başlat"
+
+#: src/pages/app/DownloadTasks.tsx:439
+msgctxt "downloadTasks"
+msgid "Submitting"
+msgstr "Gönderiliyor"
+
+#: src/pages/app/DownloadTasks.tsx:296
+msgctxt "downloadTasks"
+msgid "The batch is saved. You can close the X tab."
+msgstr "Toplu indirme kaydedildi. X sekmesini kapatabilirsiniz."

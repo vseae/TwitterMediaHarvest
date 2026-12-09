@@ -8,41 +8,45 @@ import { Aria2DownloadMediaFile } from '#infra/useCases/aria2DownloadMediaFile'
 import { BrowserDownloadMediaFile } from '#infra/useCases/browserDownloadMediaFile'
 import { WebExtAction } from '#libs/webExtMessage'
 import {
+  createNativeFetchTweetSolution,
   downloadHistoryRepo,
   downloadSettingsRepo,
   featureSettingsRepo,
   filenameSettingsRepo,
-  nativeFetchTweetSolution,
   tweetResponseCache,
 } from '#provider'
+import type { InfraProvider } from '../applicationUseCases/downloadTweetMedia'
+import { downloadTasks } from './downloadTasks'
 import captureResponseHandler from './messageHandlers/captureResponse'
 import checkDownloadHistoryHandler from './messageHandlers/checkDownloadHistory'
 import downloadMessageHandler from './messageHandlers/downloadMediaHandler'
+import { downloadTaskMessageHandler } from './messageHandlers/downloadTasks'
 import { type MessageRouter } from './messageRouter'
 
 const eventPublisher = getEventPublisher()
 
+const downloadInfra: InfraProvider = {
+  eventPublisher,
+  downloadHistoryRepo,
+  downloadSettingsRepo,
+  filenameSettingRepo: filenameSettingsRepo,
+  featureSettingsRepo,
+  downloaderBuilder: {
+    aria2: params => new Aria2DownloadMediaFile(params.targetTweet),
+    browser: params =>
+      new BrowserDownloadMediaFile(params.targetTweet, params.shouldPrompt),
+  },
+  tweetCacheRepo: tweetResponseCache,
+  solutionProvider: createNativeFetchTweetSolution,
+  recordSingle: files => downloadTasks.recordSingle(files),
+}
+
 export const initMessageRouter = (router: MessageRouter): MessageRouter =>
   router
+    .route(WebExtAction.DownloadMedia, downloadMessageHandler(downloadInfra))
     .route(
-      WebExtAction.DownloadMedia,
-      downloadMessageHandler({
-        eventPublisher,
-        downloadHistoryRepo,
-        downloadSettingsRepo,
-        filenameSettingRepo: filenameSettingsRepo,
-        featureSettingsRepo,
-        downloaderBuilder: {
-          aria2: params => new Aria2DownloadMediaFile(params.targetTweet),
-          browser: params =>
-            new BrowserDownloadMediaFile(
-              params.targetTweet,
-              params.shouldPrompt
-            ),
-        },
-        tweetCacheRepo: tweetResponseCache,
-        solutionProvider: () => nativeFetchTweetSolution,
-      })
+      WebExtAction.DownloadTasks,
+      downloadTaskMessageHandler(downloadInfra)
     )
     .route(
       WebExtAction.CheckDownloadHistory,

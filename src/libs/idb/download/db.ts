@@ -20,9 +20,15 @@ const migrations: Map<
   [1, migrate1],
   [2, migrate2],
   [3, migrate3],
+  [
+    4,
+    database => {
+      database.createObjectStore('tasks', { keyPath: 'id' })
+    },
+  ],
 ])
 
-export const downloadIDB = new DownloadIDB(3).onUpgrade(
+export const downloadIDB = new DownloadIDB(4).onUpgrade(
   (database, oldVersion, newVersion, transaction, event) => {
     for (const version of versionRange<DownloadDBVersion>(
       oldVersion,

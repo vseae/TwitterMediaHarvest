@@ -670,3 +670,132 @@ msgstr "报告问题"
 msgctxt "popup"
 msgid "Video thumbnail"
 msgstr "下载视频缩略图"
+
+#: src/pages/app/DownloadTasks.tsx:401
+msgctxt "downloadTasks"
+msgid "{{completed}} of {{total}} files complete"
+msgstr "已完成 {{completed}} / {{total}} 个文件"
+
+#: src/pages/app/DownloadTasks.tsx:407
+msgctxt "downloadTasks"
+msgid "{{count}} posts could not be prepared"
+msgstr "{{count}} 条帖文准备失败"
+
+#: src/pages/app/DownloadTasks.tsx:171
+msgctxt "downloadTasks"
+msgid "{{count}} selected"
+msgstr "已选 {{count}} 条"
+
+#: src/pages/app/DownloadTasks.tsx:442
+msgctxt "downloadTasks"
+msgid "Complete"
+msgstr "已完成"
+
+#: src/pages/app/DownloadTasks.tsx:356
+msgctxt "downloadTasks"
+msgid "Download batch"
+msgstr "批量下载"
+
+#: src/pages/app/DownloadTasks.tsx:50
+#: src/pages/app/Popup.tsx:257
+msgctxt "downloadTasks"
+msgid "Download browsed posts"
+msgstr "批量下载本页"
+
+#: src/pages/app/DownloadTasks.tsx:51
+#: src/pages/app/DownloadTasks.tsx:55
+#: src/pages/app/Popup.tsx:264
+msgctxt "downloadTasks"
+msgid "Download tasks"
+msgstr "下载任务"
+
+#: src/pages/app/DownloadTasks.tsx:440
+msgctxt "downloadTasks"
+msgid "Downloading"
+msgstr "下载中"
+
+#: src/pages/app/DownloadTasks.tsx:443
+msgctxt "downloadTasks"
+msgid "Failed"
+msgstr "失败"
+
+#: src/pages/app/DownloadTasks.tsx:237
+msgctxt "downloadTasks"
+msgid "Has download history"
+msgstr "有下载记录"
+
+#: src/pages/app/DownloadTasks.tsx:498
+msgctxt "downloadTasks"
+msgid "Loading download tasks"
+msgstr "正在加载下载任务"
+
+#: src/pages/app/DownloadTasks.tsx:306
+msgctxt "downloadTasks"
+msgid "No download tasks yet."
+msgstr "暂无下载任务。"
+
+#: src/pages/app/DownloadTasks.tsx:141
+msgctxt "downloadTasks"
+msgid "No media posts have been loaded on this page yet."
+msgstr "本页还没有加载可下载的媒体帖文。"
+
+#: src/pages/app/DownloadTasks.tsx:132
+msgctxt "downloadTasks"
+msgid "Open an X timeline, search, bookmarks, or a profile to collect media posts."
+msgstr "打开 X 的首页、搜索结果、书签或个人主页以收集媒体帖文。"
+
+#: src/pages/app/DownloadTasks.tsx:372
+msgctxt "downloadTasks"
+msgid "Pause"
+msgstr "暂停"
+
+#: src/pages/app/DownloadTasks.tsx:365
+#: src/pages/app/DownloadTasks.tsx:441
+msgctxt "downloadTasks"
+msgid "Paused"
+msgstr "已暂停"
+
+#: src/pages/app/DownloadTasks.tsx:179
+msgctxt "downloadTasks"
+msgid "Preparing files"
+msgstr "正在准备文件"
+
+#: src/pages/app/DownloadTasks.tsx:438
+msgctxt "downloadTasks"
+msgid "Queued"
+msgstr "排队中"
+
+#: src/pages/app/DownloadTasks.tsx:381
+msgctxt "downloadTasks"
+msgid "Resume"
+msgstr "继续"
+
+#: src/pages/app/DownloadTasks.tsx:391
+msgctxt "downloadTasks"
+msgid "Retry failed files"
+msgstr "重试失败文件"
+
+#: src/pages/app/DownloadTasks.tsx:167
+msgctxt "downloadTasks"
+msgid "Select all posts"
+msgstr "全选帖文"
+
+#: src/pages/app/DownloadTasks.tsx:444
+msgctxt "downloadTasks"
+msgid "Sent to Aria2"
+msgstr "已交给 Aria2"
+
+#: src/pages/app/DownloadTasks.tsx:182
+msgctxt "downloadTasks"
+msgid "Start download"
+msgstr "开始下载"
+
+#: src/pages/app/DownloadTasks.tsx:439
+msgctxt "downloadTasks"
+msgid "Submitting"
+msgstr "正在提交"
+
+#: src/pages/app/DownloadTasks.tsx:296
+msgctxt "downloadTasks"
+msgid "The batch is saved. You can close the X tab."
+msgstr "批次已入队，可以关闭 X 标签页。"

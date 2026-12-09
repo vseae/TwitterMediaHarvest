@@ -6,16 +6,19 @@
 import { FeatureSettingsRepository } from '#infra/repositories/featureSettings'
 import { LocalExtensionStorageProxy } from '#infra/storageProxy'
 import { sendMessage } from '#libs/webExtMessage'
+import { WebExtAction } from '#libs/webExtMessage/messages/base'
 import {
   CaptureResponseMessage,
   ResponseType,
 } from '#libs/webExtMessage/messages/captureResponse'
+import type { BrowsedMediaSnapshot } from '#libs/webExtMessage/messages/downloadTasks'
 import { RequestTransactionIdMessage } from '#libs/webExtMessage/messages/requestTransactionId'
 import { isErrorResult } from '#utils/result'
 import {
   TweetDeckBetaKeyboardMonitor,
   TwitterKeyboardMonitor,
 } from './KeyboardMonitor'
+import { BrowsedMediaPosts, isBrowsedMediaPage } from './browsedMediaPosts'
 import './main.sass'
 import TweetDeckBetaObserver from './observers/TweetDeckBetaObserver'
 import TwitterMediaObserver from './observers/TwitterMediaObserver'
@@ -144,7 +147,48 @@ document.addEventListener('mh:media-response', async e => {
   )
 })
 
+let getBrowsedMedia: (() => BrowsedMediaSnapshot) | undefined
+if (isTwitter()) {
+  const browsed = new BrowsedMediaPosts()
+  const snapshot = () => {
+    const url = new URL(location.href)
+    url.hash = ''
+    const posts = browsed.collect(
+      url,
+      document.querySelector('[data-testid="primaryColumn"]')
+    )
+    return { page: url.href, supported: isBrowsedMediaPage(url), posts }
+  }
+
+  let frame = 0
+  new MutationObserver(() => {
+    if (frame) return
+    frame = requestAnimationFrame(() => {
+      frame = 0
+      snapshot()
+    })
+  }).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['href', 'src'],
+  })
+  window.addEventListener('popstate', snapshot)
+  snapshot()
+
+  getBrowsedMedia = snapshot
+}
+
 runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (
+    (message as { action?: string } | null)?.action ===
+    WebExtAction.ReadBrowsedMediaPosts
+  ) {
+    sendResponse(
+      getBrowsedMedia?.() ?? { page: '', supported: false, posts: [] }
+    )
+    return true
+  }
   const messageResult = RequestTransactionIdMessage.validate(message)
   if (isErrorResult(messageResult)) return true
 

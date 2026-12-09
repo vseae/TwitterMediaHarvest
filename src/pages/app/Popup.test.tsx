@@ -35,12 +35,38 @@ describe('unit test for Popup app component', () => {
       />
     )
 
-    waitFor(() => expect(container).toMatchSnapshot())
+    await waitFor(() => expect(container).toMatchSnapshot())
 
     // Check navbar
     const user = userEvent.setup()
     await user.click(screen.getByTestId('navbar-options'))
     expect(runtime.openOptionsPage).toHaveBeenCalled()
+
+    const getURL = jest
+      .spyOn(runtime, 'getURL')
+      .mockImplementation(path => `chrome-extension://fixture/${path}`)
+    jest.spyOn(tabs, 'query').mockResolvedValueOnce([
+      {
+        id: 42,
+        index: 0,
+        windowId: 1,
+        active: true,
+        highlighted: true,
+        incognito: false,
+        pinned: false,
+      },
+    ])
+    await user.click(
+      screen.getByRole('button', { name: /Download browsed posts/ })
+    )
+    expect(tabs.create).toHaveBeenLastCalledWith({
+      url: 'chrome-extension://fixture/index.html?tab=download-tasks&sourceTab=42',
+    })
+    await user.click(screen.getByRole('button', { name: /Download tasks/ }))
+    expect(tabs.create).toHaveBeenLastCalledWith({
+      url: 'chrome-extension://fixture/index.html?tab=download-tasks',
+    })
+    getURL.mockRestore()
 
     // Check reaction link.
     expect(screen.getByTestId('reaction-rate')).toHaveAttribute(

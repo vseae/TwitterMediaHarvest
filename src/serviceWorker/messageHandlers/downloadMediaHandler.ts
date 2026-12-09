@@ -30,7 +30,7 @@ const isTabTransactionIdProvider = (
 ): tab is Tabs.Tab & { id: number; url: string } =>
   typeof tab.id === 'number' && isXTab(tab.url)
 
-const tabTransactionIdProvider =
+export const tabTransactionIdProvider =
   (tabId: number): TransactionIdProvider =>
   async (path, method) => {
     const response = await sendTabMessage(tabId)(

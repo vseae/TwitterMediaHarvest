@@ -25,11 +25,12 @@ export const checkDownloadIsOwnBySelf = new CheckDownloadWasTriggeredBySelf(
   runtime.id
 )
 
-export const nativeFetchTweetSolution = new NativeFetchTweetSolution(
-  {
-    xApiClient: xApiClient,
-    xTokenRepo: xTokenRepo,
-    solutionQuotaRepo: solutionQuotaRepo,
-  },
-  { quotaThreshold: 10, reservedQuota: 10 }
-)
+export const createNativeFetchTweetSolution = () =>
+  new NativeFetchTweetSolution(
+    {
+      xApiClient: xApiClient,
+      xTokenRepo: xTokenRepo,
+      solutionQuotaRepo: solutionQuotaRepo,
+    },
+    { quotaThreshold: 10, reservedQuota: 10 }
+  )

@@ -33,16 +33,17 @@ import LockCriteria from '#libs/locks/enums'
 import { runWithWebLock } from '#libs/locks/nativeWebLock'
 import {
   clientRepo,
+  createNativeFetchTweetSolution,
   downloadRecordRepo,
   downloadRepo,
   downloadSettingsRepo,
-  nativeFetchTweetSolution,
   solutionQuotaRepo,
   tweetResponseCache,
   usageStatisticsRepo,
   warningSettingsRepo,
 } from '#provider'
 import { getVersion } from '#utils/runtime'
+import { downloadTasks, wakeDownloadQueue } from './downloadTasks'
 import { metrics } from '@sentry/browser'
 import { runtime } from 'webextension-polyfill'
 
@@ -51,6 +52,12 @@ const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
   const notifier = getNotifier()
 
   const cleanDownloadRecord = cleanDownloadRecordHandler(downloadRecordRepo)
+  const retryLegacyDownload = retryFailedDownload(
+    downloadSettingsRepo,
+    downloadRecordRepo,
+    params =>
+      new BrowserDownloadMediaFile(params.targetTweet, params.shouldPrompt)
+  )
   const increaseUsageStats = increaseUsageStatistics(
     usageStatisticsRepo,
     downloadRepo
@@ -70,7 +77,7 @@ const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
       showUpdateMessageInConsole,
       showClientInfoInConsole(clientRepo),
       setUser,
-      async () => await nativeFetchTweetSolution.clearCacheStorage(),
+      async () => await createNativeFetchTweetSolution().clearCacheStorage(),
       // !!Reset warning settings to show the filename overwritten notification for v4.5.0
       async () =>
         await warningSettingsRepo.save({ ignoreFilenameOverwritten: false }),
@@ -104,12 +111,13 @@ const initEventPublisher = (eventPublisher?: DomainEventPublisher) => {
     ])
     .register('notification:downloadFailed:self:closed', cleanDownloadRecord)
     .register('notification:downloadFailed:retryButton:clicked', [
-      retryFailedDownload(
-        downloadSettingsRepo,
-        downloadRecordRepo,
-        params =>
-          new BrowserDownloadMediaFile(params.targetTweet, params.shouldPrompt)
-      ),
+      async (event: DownloadFailedNotificationEvent, publisher) => {
+        if (await downloadTasks.retryInterruptedDownload(event.downloadId)) {
+          wakeDownloadQueue()
+        } else {
+          await retryLegacyDownload(event, publisher)
+        }
+      },
       cleanDownloadRecord,
     ])
     .register('notification:downloadFailed:viewButton:clicked', [

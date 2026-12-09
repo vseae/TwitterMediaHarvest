@@ -3,13 +3,18 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import type { DownloadTaskGroup } from '#domain/valueObjects/downloadTask'
 import type ConflictAction from '#enums/ConflictAction'
 import type MediaType from '#enums/mediaType'
 import type { DBSchema } from 'idb'
 
-export type DownloadDBVersion = 1 | 2 | 3
+export type DownloadDBVersion = 1 | 2 | 3 | 4
 
 export interface DownloadDBSchema extends DBSchema {
+  tasks: {
+    key: string
+    value: DownloadTaskGroup
+  }
   record: {
     key: number
     value: DownloadRecordItem
