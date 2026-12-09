@@ -13,7 +13,6 @@ type CheckMediaTweetHasBeenDownloadedCommand = {
 
 export type InfraProvider = {
   downloadHistoryRepo: IDownloadHistoryRepository
-  hasCompletedDownload?: (id: string) => Promise<boolean>
 }
 
 /**
@@ -40,11 +39,6 @@ export class CheckMediaTweetHasBeenDownloaded implements AsyncUseCase<
       console.error(error)
       return false
     }
-    if (!hasBeenDownloaded) return false
-    try {
-      return (await this.infra.hasCompletedDownload?.(command.tweetId)) ?? true
-    } catch {
-      return false
-    }
+    return hasBeenDownloaded
   }
 }

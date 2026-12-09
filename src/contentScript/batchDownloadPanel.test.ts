@@ -99,3 +99,71 @@ test('downloads checked cached posts and looks up missing posts only on request'
   host.remove()
   send.mockRestore()
 })
+
+test('hides downloaded posts from the list, counts and batch submission', async () => {
+  const send = jest
+    .spyOn(runtime, 'sendMessage')
+    .mockImplementation(async message => {
+      const { command } = (message as { payload: { command: string } }).payload
+      return {
+        status: 'ok',
+        payload:
+          command === 'preview'
+            ? {
+                page,
+                supported: true,
+                posts: posts.map((post, index) => ({
+                  ...post,
+                  hasCachedMedia: true,
+                  hasHistory: index === 1,
+                })),
+              }
+            : { id: 'batch-id' },
+      }
+    })
+  const panel = mountBatchDownloadPanel()
+  panel.update({ page, supported: true, posts })
+  const host = document.querySelector<HTMLElement>('[data-mh-batch-download]')!
+  const shadow = host.shadowRoot!
+
+  try {
+    fireEvent.click(shadow.querySelector('button[aria-controls]')!)
+    const ui = within(shadow.querySelector('section')!)
+    const downloaded = await ui.findByRole('checkbox', { name: /bob/ })
+    fireEvent.click(downloaded)
+    const hide = ui
+      .getByText(/Hide downloaded posts/)
+      .closest('label')!
+      .querySelector('input')!
+    fireEvent.click(hide)
+
+    expect(ui.queryByRole('checkbox', { name: /bob/ })).not.toBeInTheDocument()
+    expect(
+      ui
+        .getByText(/Select all posts/)
+        .closest('label')!
+        .querySelector('input')
+    ).toBeChecked()
+    fireEvent.click(
+      ui.getByRole('button', { name: /Download ready posts \(1\)/ })
+    )
+    await waitFor(() =>
+      expect(send).toHaveBeenCalledWith({
+        action: 'download-tasks',
+        payload: {
+          command: 'start',
+          page,
+          postIds: ['10'],
+          id: expect.any(String),
+        },
+      })
+    )
+    await ui.findByText(/The batch is saved/)
+
+    fireEvent.click(hide)
+    expect(ui.getByRole('checkbox', { name: /bob/ })).toBeInTheDocument()
+  } finally {
+    host.remove()
+    send.mockRestore()
+  }
+})

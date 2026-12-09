@@ -121,22 +121,6 @@ export class ManageDownloadTasks {
     return this.serialize(() => this.saveGroup('single', files, []))
   }
 
-  async completedPostIds(postIds: string[]): Promise<Set<string>> {
-    const requested = new Set(postIds)
-    const completed = new Set<string>()
-    const groups = (await this.store.list()).sort(
-      (a, b) => a.createdAt - b.createdAt
-    )
-    for (const group of groups) {
-      for (const [id, isComplete] of postCompletion(group)) {
-        if (!requested.has(id)) continue
-        if (isComplete) completed.add(id)
-        else completed.delete(id)
-      }
-    }
-    return completed
-  }
-
   list(): Promise<DownloadTaskGroupView[]> {
     return this.serialize(async () => {
       const session = await this.getSession()

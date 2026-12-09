@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.13)\n"
-"POT-Creation-Date: 2026-12-09 11:21+0800\n"
+"POT-Creation-Date: 2026-12-09 14:14+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: Elton Chou <plscd748@gmail.com>\n"
 "Language-Team: \n"
@@ -29,7 +29,7 @@ msgctxt "downloadTasks"
 msgid "{{count}} posts could not be prepared"
 msgstr "有 {{count}} 則貼文準備失敗"
 
-#: src/contentScript/batchDownloadPanel.ts:122
+#: src/contentScript/batchDownloadPanel.ts:143
 msgctxt "downloadTasks"
 msgid "{{ready}} ready · {{missing}} need lookup"
 msgstr "{{ready}} 則可下載 · {{missing}} 則待補查"
@@ -38,6 +38,11 @@ msgstr "{{ready}} 則可下載 · {{missing}} 則待補查"
 msgctxt "downloadTasks"
 msgid "Active downloads"
 msgstr "正在下載"
+
+#: src/contentScript/batchDownloadPanel.ts:86
+msgctxt "downloadTasks"
+msgid "All browsed posts are downloaded."
+msgstr "已瀏覽的貼文均已下載。"
 
 #: src/pages/app/DownloadTasks.tsx:280
 msgctxt "downloadTasks"
@@ -64,10 +69,15 @@ msgctxt "downloadTasks"
 msgid "Download browsed posts"
 msgstr "批次下載本頁"
 
-#: src/contentScript/batchDownloadPanel.ts:116
+#: src/contentScript/batchDownloadPanel.ts:137
 msgctxt "downloadTasks"
 msgid "Download ready posts ({{count}})"
 msgstr "下載已就緒的貼文（{{count}}）"
+
+#: src/contentScript/mediaGridBadges.ts:60
+msgctxt "downloadTasks"
+msgid "Downloaded"
+msgstr "已下載"
 
 #: src/pages/app/DownloadTasks.tsx:278
 msgctxt "downloadTasks"
@@ -80,23 +90,28 @@ msgctxt "downloadTasks"
 msgid "Failed"
 msgstr "失敗"
 
-#: src/contentScript/batchDownloadPanel.ts:173
+#: src/contentScript/batchDownloadPanel.ts:199
 msgctxt "downloadTasks"
 msgid "Has download history"
 msgstr "有下載記錄"
 
-#: src/contentScript/batchDownloadPanel.ts:192
+#: src/contentScript/batchDownloadPanel.ts:79
+msgctxt "downloadTasks"
+msgid "Hide downloaded posts"
+msgstr "隱藏已下載"
+
+#: src/contentScript/batchDownloadPanel.ts:218
 #: src/pages/app/DownloadTasks.tsx:336
 msgctxt "downloadTasks"
 msgid "Loading download tasks"
 msgstr "正在載入下載任務"
 
-#: src/contentScript/batchDownloadPanel.ts:119
+#: src/contentScript/batchDownloadPanel.ts:140
 msgctxt "downloadTasks"
 msgid "Look up posts ({{count}})"
 msgstr "補查貼文（{{count}}）"
 
-#: src/contentScript/batchDownloadPanel.ts:179
+#: src/contentScript/batchDownloadPanel.ts:205
 msgctxt "downloadTasks"
 msgid "Needs lookup"
 msgstr "待補查"
@@ -106,12 +121,12 @@ msgctxt "downloadTasks"
 msgid "No download tasks yet."
 msgstr "尚無下載任務。"
 
-#: src/contentScript/batchDownloadPanel.ts:212
+#: src/contentScript/batchDownloadPanel.ts:241
 msgctxt "downloadTasks"
 msgid "No media posts have been loaded on this page yet."
 msgstr "本頁尚未載入可下載的媒體貼文。"
 
-#: src/serviceWorker/messageHandlers/downloadTasks.ts:139
+#: src/serviceWorker/messageHandlers/downloadTasks.ts:141
 msgctxt "downloadTasks"
 msgid "Open an X tab to look up the remaining posts."
 msgstr "請開啟一個 X 分頁，再補查剩餘貼文。"
@@ -132,7 +147,7 @@ msgctxt "downloadTasks"
 msgid "Posts still needing lookup ({{count}})"
 msgstr "待補查的貼文（{{count}}）"
 
-#: src/contentScript/batchDownloadPanel.ts:114
+#: src/contentScript/batchDownloadPanel.ts:135
 #: src/pages/app/DownloadTasks.tsx:229
 msgctxt "downloadTasks"
 msgid "Preparing files"
@@ -153,7 +168,7 @@ msgctxt "downloadTasks"
 msgid "Retry failed files"
 msgstr "重試失敗的檔案"
 
-#: src/contentScript/batchDownloadPanel.ts:70
+#: src/contentScript/batchDownloadPanel.ts:73
 msgctxt "downloadTasks"
 msgid "Select all posts"
 msgstr "選取所有貼文"
@@ -168,12 +183,12 @@ msgctxt "downloadTasks"
 msgid "Submitting"
 msgstr "正在提交"
 
-#: src/contentScript/batchDownloadPanel.ts:286
+#: src/contentScript/batchDownloadPanel.ts:317
 msgctxt "downloadTasks"
 msgid "The batch is saved. Continue lookup in the extension settings under History."
 msgstr "批次工作已儲存。請到擴充功能設定中的「下載歷史」繼續查找貼文。"
 
-#: src/contentScript/batchDownloadPanel.ts:290
+#: src/contentScript/batchDownloadPanel.ts:321
 msgctxt "downloadTasks"
 msgid "The batch is saved. You can close the X tab."
 msgstr "批次已加入佇列，可以關閉 X 分頁。"
@@ -835,22 +850,22 @@ msgctxt "popup"
 msgid "Auto-Reveal NSFW"
 msgstr "自動顯示敏感內容"
 
-#: src/pages/app/Popup.tsx:204
+#: src/pages/app/Popup.tsx:208
 msgctxt "popup"
 msgid "Buy me a coffee!"
 msgstr "請開發者喝杯珍奶！"
 
-#: src/pages/app/Popup.tsx:186
+#: src/pages/app/Popup.tsx:190
 msgctxt "popup"
 msgid "Changelog"
 msgstr "更新日誌"
 
-#: src/pages/app/Popup.tsx:116
+#: src/pages/app/Popup.tsx:120
 msgctxt "popup"
 msgid "Rate it"
 msgstr "給評價"
 
-#: src/pages/app/Popup.tsx:123
+#: src/pages/app/Popup.tsx:127
 msgctxt "popup"
 msgid "Report issues"
 msgstr "回報錯誤"

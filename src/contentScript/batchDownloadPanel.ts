@@ -65,10 +65,27 @@ export function mountBatchDownloadPanel() {
   const heading = make('h2', '', title)
   heading.id = 'mh-batch-heading'
   panel.setAttribute('aria-labelledby', heading.id)
-  const selectAll = make('label', 'check-all')
+  const filters = make('div', 'filters')
+  const selectAll = make('label')
   const all = makeCheckbox()
-  selectAll.append(all, i18n('Select all posts', 'downloadTasks'))
+  selectAll.append(
+    all,
+    make('span', '', i18n('Select all posts', 'downloadTasks'))
+  )
+  const hideDownloaded = make('label')
+  const hide = makeCheckbox()
+  hideDownloaded.append(
+    hide,
+    make('span', '', i18n('Hide downloaded posts', 'downloadTasks'))
+  )
+  filters.append(selectAll, hideDownloaded)
   const list = make('ul')
+  const filteredEmpty = make(
+    'p',
+    'notice',
+    i18n('All browsed posts are downloaded.', 'downloadTasks')
+  )
+  filteredEmpty.hidden = true
   const count = make('span', 'count')
   count.setAttribute('aria-live', 'polite')
   const start = make('button', 'primary')
@@ -80,7 +97,7 @@ export function mountBatchDownloadPanel() {
   const notice = make('p', 'notice')
   notice.setAttribute('role', 'status')
   notice.hidden = true
-  panel.append(heading, notice, selectAll, list, footer)
+  panel.append(heading, notice, filters, list, filteredEmpty, footer)
   shadow.append(launcher, panel)
   document.body.append(host)
 
@@ -100,13 +117,17 @@ export function mountBatchDownloadPanel() {
   }
 
   function renderControls() {
-    const total = preview?.posts.length ?? 0
+    const total = visiblePosts().length
     const ready = selectedPosts(true).length
-    const missing = selected.size - ready
-    selectAll.hidden = footer.hidden = total === 0
-    all.checked = total > 0 && selected.size === total
-    all.indeterminate = selected.size > 0 && selected.size < total
-    all.disabled = preparing
+    const missing = selectedPosts(false).length
+    const checked = ready + missing
+    filters.hidden = !preview?.posts.length
+    footer.hidden = total === 0
+    filteredEmpty.hidden = filters.hidden || total > 0
+    all.checked = total > 0 && checked === total
+    all.indeterminate = checked > 0 && checked < total
+    all.disabled = preparing || total === 0
+    hide.disabled = preparing
     start.disabled = preparing || ready === 0
     lookup.disabled = preparing || missing === 0
     lookup.hidden = missing === 0
@@ -133,8 +154,13 @@ export function mountBatchDownloadPanel() {
     }
   }
 
+  function visiblePosts() {
+    const posts = preview?.posts ?? []
+    return hide.checked ? posts.filter(post => !post.hasHistory) : posts
+  }
+
   function selectedPosts(hasCachedMedia: boolean) {
-    return (preview?.posts ?? [])
+    return visiblePosts()
       .filter(
         post =>
           selected.has(post.tweetId) && post.hasCachedMedia === hasCachedMedia
@@ -144,7 +170,7 @@ export function mountBatchDownloadPanel() {
 
   function renderPosts() {
     list.replaceChildren(
-      ...(preview?.posts ?? []).map(post => {
+      ...visiblePosts().map(post => {
         const item = make('li')
         const row = make('label', 'post')
         const box = makeCheckbox()
@@ -194,14 +220,17 @@ export function mountBatchDownloadPanel() {
       const next = await requestDownloadTasks('preview', {})
       if (version !== previewVersion || panel.hidden || next.page !== page)
         return
-      const known = new Set(preview?.posts.map(post => post.tweetId))
+      const known = new Map(
+        preview?.posts.map(post => [post.tweetId, post.hasHistory])
+      )
       selected = new Set(
         next.posts
-          .filter(post =>
-            known.has(post.tweetId)
-              ? selected.has(post.tweetId)
-              : !post.hasHistory
-          )
+          .filter(post => {
+            const hadHistory = known.get(post.tweetId)
+            if (hadHistory === undefined) return !post.hasHistory
+            if (post.hasHistory && !hadHistory) return false
+            return selected.has(post.tweetId)
+          })
           .map(post => post.tweetId)
       )
       preview = next
@@ -250,10 +279,12 @@ export function mountBatchDownloadPanel() {
     close(true)
   })
 
+  hide.addEventListener('change', renderPosts)
   all.addEventListener('change', () => {
-    selected = new Set(
-      all.checked ? preview?.posts.map(post => post.tweetId) : []
-    )
+    for (const { tweetId } of visiblePosts()) {
+      if (all.checked) selected.add(tweetId)
+      else selected.delete(tweetId)
+    }
     renderControls()
   })
   async function submit(lookupMissing: boolean) {

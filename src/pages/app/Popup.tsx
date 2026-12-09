@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import type { IUsageStatisticsRepository } from '#domain/repositories/usageStatistics'
+import type { IDownloadHistoryRepository } from '#domain/repositories/downloadHistory'
 import { getText as i18n } from '#libs/i18n'
 import PopupFeatureBlock, {
   type PopupFeatureBlockProps,
@@ -65,21 +65,25 @@ const NavBar = () => {
 // }
 
 export type StatsProps = {
-  usageStatisticsRepo: IUsageStatisticsRepository
+  downloadHistoryRepo: Pick<IDownloadHistoryRepository, 'total'>
 }
 
-const Stats = ({ usageStatisticsRepo }: StatsProps) => {
+const Stats = ({ downloadHistoryRepo }: StatsProps) => {
   const statsStore = useMemo(
-    () => createStatsStore({ getStats: () => usageStatisticsRepo.get() }),
-    [usageStatisticsRepo]
+    () =>
+      createStatsStore({
+        getCount: async () =>
+          (await downloadHistoryRepo.total()).value?.historyTotal ?? 0,
+      }),
+    [downloadHistoryRepo]
   )
-  const stats = useStatsStore(statsStore)
+  const count = useStatsStore(statsStore)
 
   return (
     <Box>
       <Center>
         <Text as="span" fontSize={'4rem'} fontWeight={600} lineHeight="shorter">
-          {stats.mapBy(props => props.downloadCount)}
+          {count}
         </Text>
       </Center>
       <Center>
@@ -224,7 +228,7 @@ const Popup = (props: PopupProps) => {
     <>
       <NavBar />
       <Stack spacing={4} height="375px" fontSize={baseFontSize} flexGrow={1}>
-        <Stats usageStatisticsRepo={props.usageStatisticsRepo} />
+        <Stats downloadHistoryRepo={props.downloadHistoryRepo} />
         <PopupFeatureBlock featureSettingsRepo={props.featureSettingsRepo} />
         <VStack align={'center'} flex="1" spacing={3}>
           <ReactionsBlock />

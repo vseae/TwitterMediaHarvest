@@ -4,7 +4,7 @@
 
 - The Media Harvest icon on the right side of supported X pages opens a post checklist in the current page.
 - Collect downloadable media posts as the user browses Home, search results, Bookmarks, profile post lists, and profile media grids. Include posts that scroll out of view. Deduplicate by post ID within the current page, and start a fresh list when the user switches pages. Collecting posts never triggers a download.
-- Default to selecting posts whose latest download has pending, failed, or unverified files. Label and deselect posts only when a download history entry is backed by a fully completed task, and let the user select them manually. The [glossary](../GLOSSARY.md) defines what the history entry means.
+- Label and deselect posts with a download history entry, including entries imported from a backup. Users can still select these posts manually. A pending or failed task does not create a history entry. The [glossary](../GLOSSARY.md) defines what the history entry means.
 - The preview shows how many selected posts can be downloaded from cached media and how many need lookup. **Download ready posts** only uses the cache. **Look up posts** explicitly requests the selected posts that need more data.
 
 ## Run and manage downloads

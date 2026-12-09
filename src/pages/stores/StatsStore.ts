@@ -3,48 +3,43 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { UsageStatistics } from '#domain/valueObjects/usageStatistics'
-import type { V4Statistics } from '#schema'
+import { downloadHistoryChangeKey } from '#libs/downloadHistoryChanges'
 import type { IExternalStore } from './base'
 import { type Storage, storage } from 'webextension-polyfill'
 
-export interface StatsStore extends IExternalStore<UsageStatistics> {
+export interface StatsStore extends IExternalStore<number> {
   triggerChange: () => Promise<void>
 }
 
 export type CreateStoreParams = {
-  getStats: () => Promise<UsageStatistics>
+  getCount: () => Promise<number>
 }
 
-export const CHANGE_CRITERIAS: ReadonlySet<string> = new Set<
-  keyof V4Statistics
->(['downloadCount', 'trafficUsage'])
-
 export const createStatsStore = ({
-  getStats,
+  getCount,
 }: CreateStoreParams): StatsStore => {
-  let stats = new UsageStatistics({ downloadCount: 0, trafficUsage: 0 })
+  let count = 0
+  let request = 0
   const listeners = new Set<() => void>()
 
-  const notifyListeners = () => listeners.forEach(onChange => onChange())
-
-  const updateStats = () =>
-    getStats().then(newStats => {
-      stats = newStats
-    })
-
-  const triggerChange = () => updateStats().then(notifyListeners)
+  const triggerChange = async () => {
+    const currentRequest = ++request
+    const newCount = await getCount()
+    if (currentRequest !== request || count === newCount) return
+    count = newCount
+    listeners.forEach(onChange => onChange())
+  }
 
   const onStorageChanged: ListenerOf<Storage.Static['onChanged']> = (
     changes,
-    _areaName
+    areaName
   ) => {
-    if (Object.keys(changes).some(key => CHANGE_CRITERIAS.has(key)))
+    if (areaName === 'local' && downloadHistoryChangeKey in changes)
       triggerChange()
   }
 
   return {
-    getSnapShot: () => stats,
+    getSnapShot: () => count,
     triggerChange,
     subscribe: (onStoreChange: () => void) => {
       if (listeners.size === 0) {

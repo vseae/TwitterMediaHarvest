@@ -4,6 +4,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import type { Factory } from '#domain/factories/base'
+import { onDownloadHistoryEdited } from '#libs/downloadHistoryChanges'
 import { featureSettingsRepo } from '#provider'
 import type { FeatureSettings } from '#schema'
 import {
@@ -18,6 +19,7 @@ import TweetDeckBetaObserver from './observers/TweetDeckBetaObserver'
 import TwitterMediaObserver from './observers/TwitterMediaObserver'
 import XMediaObserver from './observers/XMediaObserver'
 import type { IHarvestObserver, ObserverOptions } from './observers/types'
+import { checkButtonStatus } from './utils/button'
 import { isBetaTweetDeck, isTwitter, isX } from './utils/checker'
 
 const useObserver = (observerOptions: ObserverOptions): IHarvestObserver => {
@@ -59,6 +61,11 @@ class ObserverManager {
     window.addEventListener('focus', () => {
       this.monitorKeyboard()
       this.observer.observe()
+    })
+    onDownloadHistoryEdited(() => {
+      document
+        .querySelectorAll<HTMLElement>('.harvester')
+        .forEach(checkButtonStatus)
     })
   }
 

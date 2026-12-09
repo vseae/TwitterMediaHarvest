@@ -12,6 +12,7 @@ import type {
   BrowsedMediaSnapshot,
   DownloadTaskRequest,
 } from '#libs/webExtMessage/messages/downloadTasks'
+import { CheckMediaTweetHasBeenDownloaded } from '../../applicationUseCases/checkMediaTweetHasBeenDownloaded'
 import {
   DownloadTweetMedia,
   type InfraProvider,
@@ -91,6 +92,7 @@ export const downloadTaskMessageHandler = (
   infra: InfraProvider
 ): MessageContextHandler => {
   const useCase = new DownloadTweetMedia(infra)
+  const checkHistory = new CheckMediaTweetHasBeenDownloaded(infra)
   let lookupQueue: Promise<unknown> = Promise.resolve()
   let nextLookupAt = 0
   let blockedUntil = 0
@@ -218,16 +220,10 @@ export const downloadTaskMessageHandler = (
           })
         case 'preview': {
           const snapshot = await readPage(sourceTab(ctx.sender, request.tabId))
-          const completed = await downloadTasks.completedPostIds(
-            snapshot.posts.map(post => post.tweetId)
-          )
           const posts = await Promise.all(
             snapshot.posts.map(async post => ({
               ...post,
-              hasHistory:
-                completed.has(post.tweetId) &&
-                (await infra.downloadHistoryRepo.hasTweetId(post.tweetId))
-                  .value === true,
+              hasHistory: await checkHistory.process({ tweetId: post.tweetId }),
               hasCachedMedia: await useCase.hasCachedMedia(post.tweetId),
             }))
           )

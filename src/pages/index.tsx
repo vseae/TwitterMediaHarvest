@@ -16,7 +16,6 @@ import {
   searchDownloadHistory,
   searchTweetIdsByHashtags,
   tweetResponseCache,
-  usageStatisticsRepo,
   warningSettingsRepo,
 } from '#provider'
 import Options from './app/Options'
@@ -57,7 +56,7 @@ switch (params.get('tab')) {
         <ChakraProvider theme={theme}>
           <Popup
             featureSettingsRepo={featureSettingsRepo}
-            usageStatisticsRepo={usageStatisticsRepo}
+            downloadHistoryRepo={downloadHistoryRepo}
           />
         </ChakraProvider>
       </React.StrictMode>

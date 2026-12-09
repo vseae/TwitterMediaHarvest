@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.13)\n"
-"POT-Creation-Date: 2026-12-09 11:21+0800\n"
+"POT-Creation-Date: 2026-12-09 14:14+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -29,7 +29,7 @@ msgctxt "downloadTasks"
 msgid "{{count}} posts could not be prepared"
 msgstr "게시물 {{count}}개를 준비하지 못했습니다"
 
-#: src/contentScript/batchDownloadPanel.ts:122
+#: src/contentScript/batchDownloadPanel.ts:143
 msgctxt "downloadTasks"
 msgid "{{ready}} ready · {{missing}} need lookup"
 msgstr "{{ready}} ready · {{missing}} need lookup"
@@ -38,6 +38,11 @@ msgstr "{{ready}} ready · {{missing}} need lookup"
 msgctxt "downloadTasks"
 msgid "Active downloads"
 msgstr "진행 중인 다운로드"
+
+#: src/contentScript/batchDownloadPanel.ts:86
+msgctxt "downloadTasks"
+msgid "All browsed posts are downloaded."
+msgstr "열어 본 게시물을 모두 다운로드했습니다."
 
 #: src/pages/app/DownloadTasks.tsx:280
 msgctxt "downloadTasks"
@@ -64,10 +69,15 @@ msgctxt "downloadTasks"
 msgid "Download browsed posts"
 msgstr "열람한 게시물 다운로드"
 
-#: src/contentScript/batchDownloadPanel.ts:116
+#: src/contentScript/batchDownloadPanel.ts:137
 msgctxt "downloadTasks"
 msgid "Download ready posts ({{count}})"
 msgstr "Download ready posts ({{count}})"
+
+#: src/contentScript/mediaGridBadges.ts:60
+msgctxt "downloadTasks"
+msgid "Downloaded"
+msgstr "다운로드됨"
 
 #: src/pages/app/DownloadTasks.tsx:278
 msgctxt "downloadTasks"
@@ -80,23 +90,28 @@ msgctxt "downloadTasks"
 msgid "Failed"
 msgstr "실패"
 
-#: src/contentScript/batchDownloadPanel.ts:173
+#: src/contentScript/batchDownloadPanel.ts:199
 msgctxt "downloadTasks"
 msgid "Has download history"
 msgstr "다운로드 기록 있음"
 
-#: src/contentScript/batchDownloadPanel.ts:192
+#: src/contentScript/batchDownloadPanel.ts:79
+msgctxt "downloadTasks"
+msgid "Hide downloaded posts"
+msgstr "다운로드한 게시물 숨기기"
+
+#: src/contentScript/batchDownloadPanel.ts:218
 #: src/pages/app/DownloadTasks.tsx:336
 msgctxt "downloadTasks"
 msgid "Loading download tasks"
 msgstr "다운로드 작업 불러오는 중"
 
-#: src/contentScript/batchDownloadPanel.ts:119
+#: src/contentScript/batchDownloadPanel.ts:140
 msgctxt "downloadTasks"
 msgid "Look up posts ({{count}})"
 msgstr "Look up posts ({{count}})"
 
-#: src/contentScript/batchDownloadPanel.ts:179
+#: src/contentScript/batchDownloadPanel.ts:205
 msgctxt "downloadTasks"
 msgid "Needs lookup"
 msgstr "Needs lookup"
@@ -106,12 +121,12 @@ msgctxt "downloadTasks"
 msgid "No download tasks yet."
 msgstr "아직 다운로드 작업이 없습니다."
 
-#: src/contentScript/batchDownloadPanel.ts:212
+#: src/contentScript/batchDownloadPanel.ts:241
 msgctxt "downloadTasks"
 msgid "No media posts have been loaded on this page yet."
 msgstr "이 페이지에 미디어 게시물이 아직 로드되지 않았습니다."
 
-#: src/serviceWorker/messageHandlers/downloadTasks.ts:139
+#: src/serviceWorker/messageHandlers/downloadTasks.ts:141
 msgctxt "downloadTasks"
 msgid "Open an X tab to look up the remaining posts."
 msgstr "Open an X tab to look up the remaining posts."
@@ -132,7 +147,7 @@ msgctxt "downloadTasks"
 msgid "Posts still needing lookup ({{count}})"
 msgstr "Posts still needing lookup ({{count}})"
 
-#: src/contentScript/batchDownloadPanel.ts:114
+#: src/contentScript/batchDownloadPanel.ts:135
 #: src/pages/app/DownloadTasks.tsx:229
 msgctxt "downloadTasks"
 msgid "Preparing files"
@@ -153,7 +168,7 @@ msgctxt "downloadTasks"
 msgid "Retry failed files"
 msgstr "실패한 파일 다시 시도"
 
-#: src/contentScript/batchDownloadPanel.ts:70
+#: src/contentScript/batchDownloadPanel.ts:73
 msgctxt "downloadTasks"
 msgid "Select all posts"
 msgstr "모든 게시물 선택"
@@ -168,12 +183,12 @@ msgctxt "downloadTasks"
 msgid "Submitting"
 msgstr "전송 중"
 
-#: src/contentScript/batchDownloadPanel.ts:286
+#: src/contentScript/batchDownloadPanel.ts:317
 msgctxt "downloadTasks"
 msgid "The batch is saved. Continue lookup in the extension settings under History."
 msgstr "일괄 작업을 저장했습니다. 확장 프로그램 설정의 기록에서 검색을 계속하세요."
 
-#: src/contentScript/batchDownloadPanel.ts:290
+#: src/contentScript/batchDownloadPanel.ts:321
 msgctxt "downloadTasks"
 msgid "The batch is saved. You can close the X tab."
 msgstr "일괄 다운로드가 저장되었습니다. X 탭을 닫아도 됩니다."
@@ -835,22 +850,22 @@ msgctxt "popup"
 msgid "Auto-Reveal NSFW"
 msgstr "민감 미디어 자동 표시"
 
-#: src/pages/app/Popup.tsx:204
+#: src/pages/app/Popup.tsx:208
 msgctxt "popup"
 msgid "Buy me a coffee!"
 msgstr "소주 한잔 사주세요!"
 
-#: src/pages/app/Popup.tsx:186
+#: src/pages/app/Popup.tsx:190
 msgctxt "popup"
 msgid "Changelog"
 msgstr "변경 기록"
 
-#: src/pages/app/Popup.tsx:116
+#: src/pages/app/Popup.tsx:120
 msgctxt "popup"
 msgid "Rate it"
 msgstr "평가하기"
 
-#: src/pages/app/Popup.tsx:123
+#: src/pages/app/Popup.tsx:127
 msgctxt "popup"
 msgid "Report issues"
 msgstr "문제 보고"

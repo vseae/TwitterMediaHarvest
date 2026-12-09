@@ -3,14 +3,20 @@ import type {
   DownloadTaskGroup,
   DownloadTaskTarget,
 } from '#domain/valueObjects/downloadTask'
+import { IDBDownloadHistoryRepository } from '#infra/repositories/IDBDownloadHistory'
+import { IDBPortableDownloadHistoryRepository } from '#infra/repositories/IDBPortableDownloadHistory'
+import { downloadIDB } from '#libs/idb/download/db'
+import { CheckDownloadHistoryMessage, WebExtAction } from '#libs/webExtMessage'
 import type { DownloadTaskRequest } from '#libs/webExtMessage/messages/downloadTasks'
-import { toSuccessResult } from '#utils/result'
+import { generateDownloadHistory } from '#utils/test/downloadHistory'
 import {
   DownloadTweetMedia,
   type InfraProvider,
 } from '../../applicationUseCases/downloadTweetMedia'
 import { ManageDownloadTasks } from '../../applicationUseCases/manageDownloadTasks'
 import { downloadTasks, wakeDownloadQueue } from '../downloadTasks'
+import { initMessageRouter } from '../initMessageRouter'
+import { MessageRouter } from '../messageRouter'
 import { downloadTaskMessageHandler } from './downloadTasks'
 import { storage, tabs } from 'webextension-polyfill'
 
@@ -20,7 +26,6 @@ jest.mock('../downloadTasks', () => ({
     appendPreparedPost: jest.fn(),
     finishPreparation: jest.fn(),
     beginLookup: jest.fn(),
-    completedPostIds: jest.fn(),
     preparationProgress: jest.fn(),
     list: jest.fn(),
   },
@@ -127,49 +132,71 @@ test('keeps cache misses pending when the user starts a regular batch', async ()
   })
 })
 
-test('the preview ignores an old history entry when task completion cannot confirm it', async () => {
-  const page = 'https://x.com/home'
-  const posts = [
-    { screenName: 'alice', tweetId: '10' },
-    { screenName: 'alice', tweetId: '11' },
-  ]
-  jest
-    .spyOn(tabs, 'get')
-    .mockResolvedValue({ id: 7, url: page } as Awaited<
-      ReturnType<typeof tabs.get>
-    >)
-  jest
-    .spyOn(tabs, 'sendMessage')
-    .mockResolvedValue({ page, supported: true, posts })
-  jest
-    .spyOn(DownloadTweetMedia.prototype, 'hasCachedMedia')
-    .mockResolvedValue(true)
-  jest.mocked(downloadTasks.completedPostIds).mockResolvedValue(new Set(['11']))
-  const hasTweetId = jest.fn().mockResolvedValue(toSuccessResult(true))
-  const handler = downloadTaskMessageHandler({
-    downloadHistoryRepo: { hasTweetId },
-  } as unknown as InfraProvider)
-  const response = jest.fn()
+test.each(['post button', 'batch preview'])(
+  'recognizes imported history in the %s without a local task',
+  async surface => {
+    const history = generateDownloadHistory()
+    const historyRepo = new IDBDownloadHistoryRepository(downloadIDB)
+    const portableRepo = new IDBPortableDownloadHistoryRepository(downloadIDB)
+    expect(await portableRepo.import([history])).toBeUndefined()
+    const page = 'https://x.com/home'
+    const posts = [
+      { screenName: 'alice', tweetId: history.id.value },
+      { screenName: 'alice', tweetId: '11' },
+    ]
+    jest
+      .spyOn(tabs, 'get')
+      .mockResolvedValue({ id: 7, url: page } as Awaited<
+        ReturnType<typeof tabs.get>
+      >)
+    jest
+      .spyOn(tabs, 'sendMessage')
+      .mockResolvedValue({ page, supported: true, posts })
+    jest
+      .spyOn(DownloadTweetMedia.prototype, 'hasCachedMedia')
+      .mockResolvedValue(true)
+    try {
+      const router = initMessageRouter(new MessageRouter())
+      const response = jest.fn()
+      if (surface === 'post button') {
+        await router.handle({
+          message: new CheckDownloadHistoryMessage({
+            tweetId: history.id.value,
+          }).toObject(),
+          sender: {},
+          response,
+        })
+        expect(response).toHaveBeenCalledWith({
+          status: 'ok',
+          payload: { isExist: true },
+        })
+        return
+      }
 
-  await handler({
-    message: { payload: { command: 'preview', tabId: 7 } },
-    sender: {},
-    response,
-  })
-
-  expect(response).toHaveBeenCalledWith({
-    status: 'ok',
-    payload: {
-      page,
-      supported: true,
-      posts: [
-        { ...posts[0], hasHistory: false, hasCachedMedia: true },
-        { ...posts[1], hasHistory: true, hasCachedMedia: true },
-      ],
-    },
-  })
-  expect(hasTweetId).toHaveBeenCalledTimes(1)
-})
+      await router.handle({
+        message: {
+          action: WebExtAction.DownloadTasks,
+          payload: { command: 'preview', tabId: 7 },
+        },
+        sender: {},
+        response,
+      })
+      expect(response).toHaveBeenCalledWith({
+        status: 'ok',
+        payload: {
+          page,
+          supported: true,
+          posts: [
+            { ...posts[0], hasHistory: true, hasCachedMedia: true },
+            { ...posts[1], hasHistory: false, hasCachedMedia: true },
+          ],
+        },
+      })
+    } finally {
+      await historyRepo.clear()
+    }
+  }
+)
 
 test('a 429 blocks lookup across batches and resuming prepares only the remaining posts', async () => {
   const page = 'https://x.com/home'

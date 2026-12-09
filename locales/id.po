@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.13)\n"
-"POT-Creation-Date: 2026-12-09 11:21+0800\n"
+"POT-Creation-Date: 2026-12-09 14:14+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -30,7 +30,7 @@ msgctxt "downloadTasks"
 msgid "{{count}} posts could not be prepared"
 msgstr "{{count}} posts could not be prepared"
 
-#: src/contentScript/batchDownloadPanel.ts:122
+#: src/contentScript/batchDownloadPanel.ts:143
 msgctxt "downloadTasks"
 msgid "{{ready}} ready · {{missing}} need lookup"
 msgstr "{{ready}} ready · {{missing}} need lookup"
@@ -39,6 +39,11 @@ msgstr "{{ready}} ready · {{missing}} need lookup"
 msgctxt "downloadTasks"
 msgid "Active downloads"
 msgstr "Active downloads"
+
+#: src/contentScript/batchDownloadPanel.ts:86
+msgctxt "downloadTasks"
+msgid "All browsed posts are downloaded."
+msgstr "Semua postingan yang telah dilihat sudah diunduh."
 
 #: src/pages/app/DownloadTasks.tsx:280
 msgctxt "downloadTasks"
@@ -65,10 +70,15 @@ msgctxt "downloadTasks"
 msgid "Download browsed posts"
 msgstr "Download browsed posts"
 
-#: src/contentScript/batchDownloadPanel.ts:116
+#: src/contentScript/batchDownloadPanel.ts:137
 msgctxt "downloadTasks"
 msgid "Download ready posts ({{count}})"
 msgstr "Download ready posts ({{count}})"
+
+#: src/contentScript/mediaGridBadges.ts:60
+msgctxt "downloadTasks"
+msgid "Downloaded"
+msgstr "Sudah diunduh"
 
 #: src/pages/app/DownloadTasks.tsx:278
 msgctxt "downloadTasks"
@@ -81,23 +91,28 @@ msgctxt "downloadTasks"
 msgid "Failed"
 msgstr "Failed"
 
-#: src/contentScript/batchDownloadPanel.ts:173
+#: src/contentScript/batchDownloadPanel.ts:199
 msgctxt "downloadTasks"
 msgid "Has download history"
 msgstr "Has download history"
 
-#: src/contentScript/batchDownloadPanel.ts:192
+#: src/contentScript/batchDownloadPanel.ts:79
+msgctxt "downloadTasks"
+msgid "Hide downloaded posts"
+msgstr "Sembunyikan postingan yang sudah diunduh"
+
+#: src/contentScript/batchDownloadPanel.ts:218
 #: src/pages/app/DownloadTasks.tsx:336
 msgctxt "downloadTasks"
 msgid "Loading download tasks"
 msgstr "Loading download tasks"
 
-#: src/contentScript/batchDownloadPanel.ts:119
+#: src/contentScript/batchDownloadPanel.ts:140
 msgctxt "downloadTasks"
 msgid "Look up posts ({{count}})"
 msgstr "Look up posts ({{count}})"
 
-#: src/contentScript/batchDownloadPanel.ts:179
+#: src/contentScript/batchDownloadPanel.ts:205
 msgctxt "downloadTasks"
 msgid "Needs lookup"
 msgstr "Needs lookup"
@@ -107,12 +122,12 @@ msgctxt "downloadTasks"
 msgid "No download tasks yet."
 msgstr "No download tasks yet."
 
-#: src/contentScript/batchDownloadPanel.ts:212
+#: src/contentScript/batchDownloadPanel.ts:241
 msgctxt "downloadTasks"
 msgid "No media posts have been loaded on this page yet."
 msgstr "No media posts have been loaded on this page yet."
 
-#: src/serviceWorker/messageHandlers/downloadTasks.ts:139
+#: src/serviceWorker/messageHandlers/downloadTasks.ts:141
 msgctxt "downloadTasks"
 msgid "Open an X tab to look up the remaining posts."
 msgstr "Open an X tab to look up the remaining posts."
@@ -133,7 +148,7 @@ msgctxt "downloadTasks"
 msgid "Posts still needing lookup ({{count}})"
 msgstr "Posts still needing lookup ({{count}})"
 
-#: src/contentScript/batchDownloadPanel.ts:114
+#: src/contentScript/batchDownloadPanel.ts:135
 #: src/pages/app/DownloadTasks.tsx:229
 msgctxt "downloadTasks"
 msgid "Preparing files"
@@ -154,7 +169,7 @@ msgctxt "downloadTasks"
 msgid "Retry failed files"
 msgstr "Retry failed files"
 
-#: src/contentScript/batchDownloadPanel.ts:70
+#: src/contentScript/batchDownloadPanel.ts:73
 msgctxt "downloadTasks"
 msgid "Select all posts"
 msgstr "Select all posts"
@@ -169,12 +184,12 @@ msgctxt "downloadTasks"
 msgid "Submitting"
 msgstr "Submitting"
 
-#: src/contentScript/batchDownloadPanel.ts:286
+#: src/contentScript/batchDownloadPanel.ts:317
 msgctxt "downloadTasks"
 msgid "The batch is saved. Continue lookup in the extension settings under History."
 msgstr "The batch is saved. Continue lookup in the extension settings under History."
 
-#: src/contentScript/batchDownloadPanel.ts:290
+#: src/contentScript/batchDownloadPanel.ts:321
 msgctxt "downloadTasks"
 msgid "The batch is saved. You can close the X tab."
 msgstr "The batch is saved. You can close the X tab."
@@ -854,22 +869,22 @@ msgctxt "popup"
 msgid "Auto-Reveal NSFW"
 msgstr "Tampilkan NSFW Otomatis"
 
-#: src/pages/app/Popup.tsx:204
+#: src/pages/app/Popup.tsx:208
 msgctxt "popup"
 msgid "Buy me a coffee!"
 msgstr "Traktir saya kopi!"
 
-#: src/pages/app/Popup.tsx:186
+#: src/pages/app/Popup.tsx:190
 msgctxt "popup"
 msgid "Changelog"
 msgstr "Log perubahan"
 
-#: src/pages/app/Popup.tsx:116
+#: src/pages/app/Popup.tsx:120
 msgctxt "popup"
 msgid "Rate it"
 msgstr "Beri nilai"
 
-#: src/pages/app/Popup.tsx:123
+#: src/pages/app/Popup.tsx:127
 msgctxt "popup"
 msgid "Report issues"
 msgstr "Laporkan masalah"

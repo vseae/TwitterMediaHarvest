@@ -1,12 +1,16 @@
 /**
  * @jest-environment jsdom
  */
+import { IDBDownloadHistoryRepository } from '#infra/repositories/IDBDownloadHistory'
+import { IDBPortableDownloadHistoryRepository } from '#infra/repositories/IDBPortableDownloadHistory'
+import { downloadIDB } from '#libs/idb/download/db'
+import { MockDownloadHistoryRepository } from '#mocks/repositories/downloadHistory'
 import { MockFeatureSettingsRepository } from '#mocks/repositories/fetureSettings'
-import { MockUsageStatisticsRepository } from '#mocks/repositories/usageStatistics'
+import { emitStorageChange } from '#mocks/storageOnChanged'
 import Links, { UtmContent, UtmSource, withUtm } from '#pages/links'
-import { CHANGE_CRITERIAS } from '#pages/stores/StatsStore'
+import { toSuccessResult } from '#utils/result'
+import { generateDownloadHistory } from '#utils/test/downloadHistory'
 import Popup from './Popup'
-import { faker } from '@faker-js/faker'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import 'core-js/stable/structured-clone'
@@ -15,12 +19,6 @@ import { runtime, storage, tabs } from 'webextension-polyfill'
 
 describe('unit test for Popup app component', () => {
   const mockFeatureSettingsRepo = new MockFeatureSettingsRepository()
-  const mockUsageStatsRepo = new MockUsageStatisticsRepository()
-
-  const storageChangeListeners: CallableFunction[] = []
-  jest.spyOn(storage.onChanged, 'addListener').mockImplementation(listener => {
-    storageChangeListeners.push(listener)
-  })
 
   afterAll(() => {
     jest.resetAllMocks()
@@ -28,10 +26,14 @@ describe('unit test for Popup app component', () => {
   })
 
   it('can render properly', async () => {
+    const downloadHistoryRepo = new MockDownloadHistoryRepository()
+    jest
+      .spyOn(downloadHistoryRepo, 'total')
+      .mockResolvedValue(toSuccessResult({ historyTotal: 0, hashtagTotal: 0 }))
     const { container, unmount } = render(
       <Popup
         featureSettingsRepo={mockFeatureSettingsRepo}
-        usageStatisticsRepo={mockUsageStatsRepo}
+        downloadHistoryRepo={downloadHistoryRepo}
       />
     )
 
@@ -100,22 +102,55 @@ describe('unit test for Popup app component', () => {
       new RegExp('github', 'i')
     )
 
-    await act(async () => {
-      storageChangeListeners.forEach(listener =>
-        listener(
-          {
-            [faker.helpers.arrayElement([...CHANGE_CRITERIAS])]: {
-              newValue: 1,
-              oldValue: 0,
-            },
-          },
-          'local'
-        )
-      )
-    })
-
     unmount()
 
     expect(storage.onChanged.removeListener).toHaveBeenCalled()
+  })
+
+  it('counts imported posts once even when a backup is imported again', async () => {
+    const downloadHistoryRepo = new IDBDownloadHistoryRepository(downloadIDB)
+    const portableRepo = new IDBPortableDownloadHistoryRepository(downloadIDB)
+    const [existing, imported] = [
+      generateDownloadHistory(),
+      generateDownloadHistory(),
+    ]
+    const storageSet = jest
+      .spyOn(storage.local, 'set')
+      .mockImplementation(async changes => {
+        emitStorageChange(
+          Object.fromEntries(
+            Object.entries(changes).map(([key, newValue]) => [
+              key,
+              { newValue },
+            ])
+          )
+        )
+      })
+
+    try {
+      expect(await downloadHistoryRepo.save(existing)).toBeUndefined()
+      render(
+        <Popup
+          featureSettingsRepo={mockFeatureSettingsRepo}
+          downloadHistoryRepo={downloadHistoryRepo}
+        />
+      )
+      expect(await screen.findByText('1')).toBeInTheDocument()
+
+      await act(async () => {
+        expect(await portableRepo.import([existing, imported])).toBeUndefined()
+      })
+      expect(await screen.findByText('2')).toBeInTheDocument()
+
+      await act(async () => {
+        expect(await portableRepo.import([existing, imported])).toBeUndefined()
+      })
+      expect(await screen.findByText('2')).toBeInTheDocument()
+    } finally {
+      await act(async () => {
+        await downloadHistoryRepo.clear()
+      })
+      storageSet.mockRestore()
+    }
   })
 })

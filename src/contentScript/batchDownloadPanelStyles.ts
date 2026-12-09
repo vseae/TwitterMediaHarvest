@@ -74,8 +74,8 @@ button:disabled { cursor: default; opacity: .55; }
   }
 }
 h2 { margin: 0; padding: 14px 15px 11px; font-size: 16px; font-weight: 700; }
-.check-all, .post { display: flex; align-items: center; gap: 9px; }
-.check-all { padding: 7px 15px 9px; }
+.filters label, .post { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 7px 15px 9px; }
 input[type="checkbox"] { flex: none; inline-size: 16px; block-size: 16px; margin: 0; accent-color: var(--accent); }
 ul { min-block-size: 0; margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain; list-style: none; }
 li { border-block-start: 1px solid var(--line); }

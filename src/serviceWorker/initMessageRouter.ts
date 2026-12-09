@@ -53,11 +53,7 @@ export const initMessageRouter = (router: MessageRouter): MessageRouter =>
     )
     .route(
       WebExtAction.CheckDownloadHistory,
-      checkDownloadHistoryHandler({
-        downloadHistoryRepo,
-        hasCompletedDownload: async id =>
-          (await downloadTasks.completedPostIds([id])).has(id),
-      })
+      checkDownloadHistoryHandler({ downloadHistoryRepo })
     )
     .route(
       WebExtAction.CaptureResponse,

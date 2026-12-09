@@ -8,6 +8,7 @@ import type {
   DownloadHistoryStats,
   IDownloadHistoryRepository,
 } from '#domain/repositories/downloadHistory'
+import { notifyDownloadHistoryChanged } from '#libs/downloadHistoryChanges'
 import type { AbortTx, CompleteTx } from '#libs/idb/base'
 import type { DownloadIDB } from '#libs/idb/download/db'
 import type { DownloadDBSchema } from '#libs/idb/download/schema'
@@ -102,9 +103,14 @@ export class IDBDownloadHistoryRepository implements IDownloadHistoryRepository 
 
   async total(): AsyncResult<DownloadHistoryStats> {
     try {
-      const client = await this.idb.connect()
-      const historyTotal = await client.count('history')
-      const hashtagTotal = await client.count('hashtag')
+      const { tx, completeTx } = await this.idb.prepareTransaction(
+        ['history', 'hashtag'],
+        'readonly'
+      )
+      const [historyTotal, hashtagTotal] = await Promise.all([
+        tx.objectStore('history').count(),
+        tx.objectStore('hashtag').count(),
+      ]).finally(completeTx)
       return toSuccessResult({ historyTotal, hashtagTotal })
     } catch (error) {
       return toErrorResult(toError(error))
@@ -143,7 +149,9 @@ export class IDBDownloadHistoryRepository implements IDownloadHistoryRepository 
       )
     )
 
-    return clear()
+    const error = await clear()
+    if (!error) await notifyDownloadHistoryChanged({ refreshOpenPosts: true })
+    return error
   }
 
   async save(downloadHistory: DownloadHistory): Promise<UnsafeTask> {
@@ -206,7 +214,10 @@ export class IDBDownloadHistoryRepository implements IDownloadHistoryRepository 
       )
     )
 
-    return save()
+    const error = await save()
+    if (!error)
+      await notifyDownloadHistoryChanged({ tweetId: downloadHistory.id.value })
+    return error
   }
 
   async getByTweetId(
@@ -246,22 +257,27 @@ export class IDBDownloadHistoryRepository implements IDownloadHistoryRepository 
         }, toErrorWithAbort(context.abortTransaction))
       ),
       TE.match(
-        e => ({ complete: e.abort }),
-        context => ({ complete: context.completeTransaction })
+        e => ({ removed: false, complete: e.abort }),
+        context => ({ removed: true, complete: context.completeTransaction })
       )
     )
 
     const task = await process()
-    return task.complete()
+    await task.complete()
+    if (task.removed)
+      await notifyDownloadHistoryChanged({ refreshOpenPosts: true, tweetId })
   }
 
   async hasTweetId(tweetId: string): AsyncResult<boolean> {
     try {
-      const txContext = await this.idb.prepareTransaction('history', 'readonly')
-
-      const key = await txContext.tx
+      const { tx, completeTx } = await this.idb.prepareTransaction(
+        'history',
+        'readonly'
+      )
+      const key = await tx
         .objectStore('history')
-        .getKey(IDBKeyRange.only(tweetId))
+        .getKey(tweetId)
+        .finally(completeTx)
 
       return toSuccessResult(key !== undefined)
     } catch (error) {

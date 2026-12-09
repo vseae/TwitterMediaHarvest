@@ -245,20 +245,15 @@ test('saves a post once when its failed file is retried and all its media is com
 
   await manager.advance()
   expect(save).not.toHaveBeenCalled()
-  expect(await manager.completedPostIds([post.tweetId])).toEqual(new Set())
 
   await manager.control(id, 'retry')
   await manager.advance()
   expect(save).not.toHaveBeenCalled()
-  expect(await manager.completedPostIds([post.tweetId])).toEqual(new Set())
 
   retryComplete = true
   await manager.advance()
   expect(save).toHaveBeenCalledTimes(1)
   expect(save.mock.calls[0][0].id.value).toBe(post.tweetId)
-  expect(await manager.completedPostIds([post.tweetId])).toEqual(
-    new Set([post.tweetId])
-  )
   await manager.advance()
   expect(save).toHaveBeenCalledTimes(1)
 })

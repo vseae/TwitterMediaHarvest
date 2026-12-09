@@ -6,6 +6,7 @@
 import { DownloadHistory } from '#domain/entities/downloadHistory'
 import type { IPortableDownloadHistoryRepository } from '#domain/repositories/portableDownloadHistory'
 import { V5PortableHistory } from '#domain/valueObjects/portableDownloadHistory'
+import { notifyDownloadHistoryChanged } from '#libs/downloadHistoryChanges'
 import { DownloadIDB } from '#libs/idb/download/db'
 import { toErrorResult, toSuccessResult } from '#utils/result'
 import {
@@ -85,5 +86,6 @@ export class IDBPortableDownloadHistoryRepository implements IPortableDownloadHi
       await context?.abortTx()
       return toError(error)
     }
+    await notifyDownloadHistoryChanged({ refreshOpenPosts: true })
   }
 }

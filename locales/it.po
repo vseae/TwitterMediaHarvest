@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.13)\n"
-"POT-Creation-Date: 2026-12-09 11:21+0800\n"
+"POT-Creation-Date: 2026-12-09 14:14+0800\n"
 "PO-Revision-Date: 2026-03-07 00:00+0000\n"
 "Last-Translator: Media Harvest Translators <noreply@example.com>\n"
 "Language-Team: Italian\n"
@@ -29,7 +29,7 @@ msgctxt "downloadTasks"
 msgid "{{count}} posts could not be prepared"
 msgstr "Impossibile preparare {{count}} post"
 
-#: src/contentScript/batchDownloadPanel.ts:122
+#: src/contentScript/batchDownloadPanel.ts:143
 msgctxt "downloadTasks"
 msgid "{{ready}} ready · {{missing}} need lookup"
 msgstr "{{ready}} ready · {{missing}} need lookup"
@@ -38,6 +38,11 @@ msgstr "{{ready}} ready · {{missing}} need lookup"
 msgctxt "downloadTasks"
 msgid "Active downloads"
 msgstr "Download in corso"
+
+#: src/contentScript/batchDownloadPanel.ts:86
+msgctxt "downloadTasks"
+msgid "All browsed posts are downloaded."
+msgstr "Tutti i post visualizzati sono stati scaricati."
 
 #: src/pages/app/DownloadTasks.tsx:280
 msgctxt "downloadTasks"
@@ -64,10 +69,15 @@ msgctxt "downloadTasks"
 msgid "Download browsed posts"
 msgstr "Scarica i post visualizzati"
 
-#: src/contentScript/batchDownloadPanel.ts:116
+#: src/contentScript/batchDownloadPanel.ts:137
 msgctxt "downloadTasks"
 msgid "Download ready posts ({{count}})"
 msgstr "Download ready posts ({{count}})"
+
+#: src/contentScript/mediaGridBadges.ts:60
+msgctxt "downloadTasks"
+msgid "Downloaded"
+msgstr "Scaricato"
 
 #: src/pages/app/DownloadTasks.tsx:278
 msgctxt "downloadTasks"
@@ -80,23 +90,28 @@ msgctxt "downloadTasks"
 msgid "Failed"
 msgstr "Non riuscito"
 
-#: src/contentScript/batchDownloadPanel.ts:173
+#: src/contentScript/batchDownloadPanel.ts:199
 msgctxt "downloadTasks"
 msgid "Has download history"
 msgstr "Presente nella cronologia dei download"
 
-#: src/contentScript/batchDownloadPanel.ts:192
+#: src/contentScript/batchDownloadPanel.ts:79
+msgctxt "downloadTasks"
+msgid "Hide downloaded posts"
+msgstr "Nascondi i post scaricati"
+
+#: src/contentScript/batchDownloadPanel.ts:218
 #: src/pages/app/DownloadTasks.tsx:336
 msgctxt "downloadTasks"
 msgid "Loading download tasks"
 msgstr "Caricamento delle attività di download"
 
-#: src/contentScript/batchDownloadPanel.ts:119
+#: src/contentScript/batchDownloadPanel.ts:140
 msgctxt "downloadTasks"
 msgid "Look up posts ({{count}})"
 msgstr "Look up posts ({{count}})"
 
-#: src/contentScript/batchDownloadPanel.ts:179
+#: src/contentScript/batchDownloadPanel.ts:205
 msgctxt "downloadTasks"
 msgid "Needs lookup"
 msgstr "Needs lookup"
@@ -106,14 +121,14 @@ msgctxt "downloadTasks"
 msgid "No download tasks yet."
 msgstr "Nessuna attività di download."
 
-#: src/contentScript/batchDownloadPanel.ts:212
+#: src/contentScript/batchDownloadPanel.ts:241
 msgctxt "downloadTasks"
 msgid "No media posts have been loaded on this page yet."
 msgstr ""
 "Non sono ancora stati caricati post con contenuti multimediali in questa "
 "pagina."
 
-#: src/serviceWorker/messageHandlers/downloadTasks.ts:139
+#: src/serviceWorker/messageHandlers/downloadTasks.ts:141
 msgctxt "downloadTasks"
 msgid "Open an X tab to look up the remaining posts."
 msgstr "Open an X tab to look up the remaining posts."
@@ -134,7 +149,7 @@ msgctxt "downloadTasks"
 msgid "Posts still needing lookup ({{count}})"
 msgstr "Posts still needing lookup ({{count}})"
 
-#: src/contentScript/batchDownloadPanel.ts:114
+#: src/contentScript/batchDownloadPanel.ts:135
 #: src/pages/app/DownloadTasks.tsx:229
 msgctxt "downloadTasks"
 msgid "Preparing files"
@@ -155,7 +170,7 @@ msgctxt "downloadTasks"
 msgid "Retry failed files"
 msgstr "Riprova i file non riusciti"
 
-#: src/contentScript/batchDownloadPanel.ts:70
+#: src/contentScript/batchDownloadPanel.ts:73
 msgctxt "downloadTasks"
 msgid "Select all posts"
 msgstr "Seleziona tutti i post"
@@ -170,14 +185,14 @@ msgctxt "downloadTasks"
 msgid "Submitting"
 msgstr "Invio in corso"
 
-#: src/contentScript/batchDownloadPanel.ts:286
+#: src/contentScript/batchDownloadPanel.ts:317
 msgctxt "downloadTasks"
 msgid "The batch is saved. Continue lookup in the extension settings under History."
 msgstr ""
 "Il gruppo è stato salvato. Continua la ricerca nella cronologia delle "
 "impostazioni dell’estensione."
 
-#: src/contentScript/batchDownloadPanel.ts:290
+#: src/contentScript/batchDownloadPanel.ts:321
 msgctxt "downloadTasks"
 msgid "The batch is saved. You can close the X tab."
 msgstr "Il gruppo è stato salvato. Puoi chiudere la scheda di X."
@@ -861,22 +876,22 @@ msgctxt "popup"
 msgid "Auto-Reveal NSFW"
 msgstr "Mostra NSFW in automatico"
 
-#: src/pages/app/Popup.tsx:204
+#: src/pages/app/Popup.tsx:208
 msgctxt "popup"
 msgid "Buy me a coffee!"
 msgstr "Offrimi un caffè!"
 
-#: src/pages/app/Popup.tsx:186
+#: src/pages/app/Popup.tsx:190
 msgctxt "popup"
 msgid "Changelog"
 msgstr "Registro delle modifiche"
 
-#: src/pages/app/Popup.tsx:116
+#: src/pages/app/Popup.tsx:120
 msgctxt "popup"
 msgid "Rate it"
 msgstr "Valuta"
 
-#: src/pages/app/Popup.tsx:123
+#: src/pages/app/Popup.tsx:127
 msgctxt "popup"
 msgid "Report issues"
 msgstr "Segnala problemi"

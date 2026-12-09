@@ -29,7 +29,11 @@ export class BrowsedMediaPosts {
   private posts = new Map<string, BrowsedMediaPost>()
   private seen = new WeakMap<Element, { page: string; tweetId: string }>()
 
-  collect(url: URL, root: ParentNode | null) {
+  collect(
+    url: URL,
+    root: ParentNode | null,
+    mediaTiles?: Map<HTMLElement, string>
+  ) {
     const page = url.pathname.replace(/\/$/, '') + url.search
     if (this.page !== page) {
       this.page = page
@@ -56,12 +60,19 @@ export class BrowsedMediaPosts {
     }
 
     if (/^\/\w+\/media\/?$/.test(url.pathname)) {
-      for (const link of root.querySelectorAll('a[href*="/status/"]')) {
-        const href = URL.parse(link.getAttribute('href') ?? '', url)
+      for (const link of root.querySelectorAll<HTMLElement>(
+        'a[href*="/status/"], [role="link"][data-href*="/status/"]'
+      )) {
+        const tile = link.closest<HTMLElement>('[role="listitem"]') ?? link
+        const href = URL.parse(
+          link.getAttribute('href') ?? link.dataset.href ?? '',
+          url
+        )
         if (
           !href ||
           href.origin !== url.origin ||
-          link.closest(tweetPostSelector)
+          tile.parentElement?.closest(tweetPostSelector) ||
+          (tile === link && link.matches(tweetPostSelector))
         )
           continue
         const match = /^\/(\w+)\/status\/(\d+)(\/(?:photo|video)\/\d+)?$/.exec(
@@ -75,6 +86,7 @@ export class BrowsedMediaPosts {
           continue
         const [, screenName, tweetId] = match
         const thumbnail = getThumbnail(link)
+        mediaTiles?.set(tile, tweetId)
         this.remember(link, { screenName, tweetId, thumbnail })
       }
     }
