@@ -43,6 +43,27 @@ describe('NativeFetchTweetSolution', () => {
   })
 
   describe('process', () => {
+    it('stops batch lookup at the first HTTP 429 and exposes the retry time', async () => {
+      jest.spyOn(xTokenRepo, 'getCsrfToken').mockResolvedValue(csrfToken)
+      jest.spyOn(xTokenRepo, 'getGuestToken').mockResolvedValue(undefined)
+      const retryAt = Date.now() + 60_000
+      const request = jest.spyOn(xApiClient, 'exec').mockResolvedValue(
+        toSuccessResult({
+          tweetResult: toErrorResult(new FetchTweetError('Rate limited', 429)),
+          $metadata: { httpStatusCode: 429, retryAt },
+        })
+      )
+
+      const result = await solution.process({
+        tweetId: '123',
+        stopOnRateLimit: true,
+      })
+
+      expect(result.error).toBeInstanceOf(InsufficientQuota)
+      expect(result.error).toMatchObject({ retryAt, isInternalControl: false })
+      expect(request).toHaveBeenCalledTimes(1)
+    })
+
     it('should return error when no tokens available', async () => {
       jest.spyOn(xTokenRepo, 'getCsrfToken').mockResolvedValue(undefined)
       jest.spyOn(xTokenRepo, 'getGuestToken').mockResolvedValue(undefined)

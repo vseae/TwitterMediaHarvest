@@ -2,6 +2,7 @@ import type {
   DownloadTaskGroup,
   DownloadTaskTarget,
 } from '#domain/valueObjects/downloadTask'
+import MediaType from '#enums/mediaType'
 import { ManageDownloadTasks } from './manageDownloadTasks'
 
 const post = { screenName: 'alice', tweetId: '10' }
@@ -16,6 +17,7 @@ test('a persisted batch keeps running after the worker wakes and waits for Resum
   const groups = new Map<string, DownloadTaskGroup>()
   const store = {
     list: async () => [...groups.values()].map(group => structuredClone(group)),
+    get: async (id: string) => structuredClone(groups.get(id)),
     save: async (group: DownloadTaskGroup) => {
       groups.set(group.id, structuredClone(group))
     },
@@ -35,7 +37,7 @@ test('a persisted batch keeps running after the worker wakes and waits for Resum
   }
 
   const manager = () =>
-    new ManageDownloadTasks(store, transfer, async () => session, 1)
+    new ManageDownloadTasks(store, transfer, async () => session)
   const id = await manager().enqueue([file('one.jpg'), file('two.jpg')], [])
   await manager().advance()
   expect(transfer.start).toHaveBeenCalledTimes(1)
@@ -62,6 +64,7 @@ test('pausing stops queued files and retry leaves completed files alone', async 
   const groups = new Map<string, DownloadTaskGroup>()
   const store = {
     list: async () => [...groups.values()].map(group => structuredClone(group)),
+    get: async (id: string) => structuredClone(groups.get(id)),
     save: async (group: DownloadTaskGroup) => {
       groups.set(group.id, structuredClone(group))
     },
@@ -98,12 +101,18 @@ test('pausing stops queued files and retry leaves completed files alone', async 
     1
   )
 
-  const id = await manager.enqueue(
-    [file('good.jpg'), file('bad.jpg'), file('later.jpg')],
-    []
-  )
+  const id = await manager.enqueue([], [], { total: 3 })
+  await manager.appendPreparedPost(id, [file('good.jpg')])
   await manager.advance()
+  expect(await manager.preparationProgress(id)).toEqual({
+    processed: 1,
+    total: 3,
+    interrupted: false,
+  })
   await manager.control(id, 'pause')
+  await manager.appendPreparedPost(id, [file('bad.jpg')])
+  await manager.appendPreparedPost(id, [file('later.jpg')])
+  manager.finishPreparation(id)
   await manager.advance()
   expect(start).toHaveBeenCalledTimes(1)
   expect((await manager.list())[0].files.map(file => file.state)).toEqual([
@@ -113,6 +122,7 @@ test('pausing stops queued files and retry leaves completed files alone', async 
   ])
 
   await manager.control(id, 'resume')
+  await manager.advance()
   expect((await manager.list())[0].files[0].state).toBe('downloading')
   active.set(1, { state: 'complete' })
   await manager.advance()
@@ -135,4 +145,120 @@ test('pausing stops queued files and retry leaves completed files alone', async 
   expect(await manager.retryInterruptedDownload(2)).toBe(true)
   await manager.advance()
   expect(start).toHaveBeenCalledTimes(3)
+})
+
+test('a paused download resumes only after another batch releases the file slot', async () => {
+  const groups = new Map<string, DownloadTaskGroup>()
+  const transfers = new Map<
+    number,
+    { state: 'downloading' | 'paused' | 'complete'; canResume?: boolean }
+  >()
+  const manager = new ManageDownloadTasks(
+    {
+      list: async () => structuredClone([...groups.values()]),
+      get: async id => structuredClone(groups.get(id)),
+      save: async group => {
+        groups.set(group.id, structuredClone(group))
+      },
+    },
+    {
+      start: async () => {
+        const downloadId = transfers.size + 1
+        const state = 'downloading' as const
+        transfers.set(downloadId, { state })
+        return { downloadId, state }
+      },
+      inspect: async id => transfers.get(id)!,
+      pause: async id => {
+        transfers.set(id, { state: 'paused', canResume: true })
+      },
+      resume: async id => {
+        transfers.set(id, { state: 'downloading' })
+      },
+    },
+    async () => 'session'
+  )
+
+  const first = await manager.enqueue([file('first.jpg')], [])
+  await manager.advance()
+  await manager.control(first, 'pause')
+  await manager.enqueue([file('second.jpg')], [])
+  await manager.advance()
+
+  await manager.control(first, 'resume')
+  await manager.advance()
+  expect(transfers.get(1)?.state).toBe('paused')
+  transfers.set(2, { state: 'complete' })
+  await manager.advance()
+  expect(transfers.get(1)?.state).toBe('downloading')
+})
+
+test('saves a post once when its failed file is retried and all its media is complete', async () => {
+  const groups = new Map<string, DownloadTaskGroup>()
+  const store = {
+    list: async () => [...groups.values()].map(group => structuredClone(group)),
+    get: async (id: string) => structuredClone(groups.get(id)),
+    save: async (group: DownloadTaskGroup) => {
+      groups.set(group.id, structuredClone(group))
+    },
+  }
+  const save = jest.fn().mockResolvedValue(undefined)
+  let retryComplete = false
+  const manager = new ManageDownloadTasks(
+    store,
+    {
+      start: async () => ({ state: 'downloading', downloadId: 3 }),
+      inspect: async id => ({
+        state:
+          id === 1 || (id === 3 && retryComplete)
+            ? 'complete'
+            : id === 2
+              ? 'failed'
+              : 'downloading',
+      }),
+      pause: jest.fn(),
+      resume: jest.fn(),
+    },
+    async () => 'session',
+    1,
+    { save }
+  )
+  const id = await manager.recordSingle([
+    {
+      ...file('image.jpg'),
+      historyOnCompletion: {
+        tweetId: post.tweetId,
+        tweetUser: {
+          userId: 'user',
+          screenName: 'alice',
+          displayName: 'Alice',
+        },
+        mediaType: MediaType.Mixed,
+        hashtags: [],
+        tweetTime: new Date('2025-01-01'),
+      },
+      state: 'downloading',
+      downloadId: 1,
+    },
+    { ...file('video.mp4'), state: 'downloading', downloadId: 2 },
+  ])
+
+  await manager.advance()
+  expect(save).not.toHaveBeenCalled()
+  expect(await manager.completedPostIds([post.tweetId])).toEqual(new Set())
+
+  await manager.control(id, 'retry')
+  await manager.advance()
+  expect(save).not.toHaveBeenCalled()
+  expect(await manager.completedPostIds([post.tweetId])).toEqual(new Set())
+
+  retryComplete = true
+  await manager.advance()
+  expect(save).toHaveBeenCalledTimes(1)
+  expect(save.mock.calls[0][0].id.value).toBe(post.tweetId)
+  expect(await manager.completedPostIds([post.tweetId])).toEqual(
+    new Set([post.tweetId])
+  )
+  await manager.advance()
+  expect(save).toHaveBeenCalledTimes(1)
 })

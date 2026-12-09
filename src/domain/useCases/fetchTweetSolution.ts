@@ -8,6 +8,7 @@ import type { AsyncUseCase } from './base'
 
 export type FetchTweetSolutionCommand = {
   tweetId: string
+  stopOnRateLimit?: boolean
 }
 
 export type FetchTweetSolutionWithTransactinIdCommand = {
@@ -58,6 +59,7 @@ export class TweetIsNotFound extends FetchTweetSolutionError {
 
 type InsufficientQuotaErrorOptions = {
   isInternalControl: boolean
+  retryAt: number
 }
 
 export class InsufficientQuota
@@ -68,16 +70,20 @@ export class InsufficientQuota
 
   /** When it is true that means the error is raised by internal quota control. */
   readonly isInternalControl: boolean
+  readonly retryAt?: number
 
   constructor(
     msg: string,
     options?: ErrorOptions & Partial<InsufficientQuotaErrorOptions>
   ) {
-    const { isInternalControl, ...errorOptions } = options ?? {
-      isInternalControl: false,
-    }
+    const {
+      isInternalControl = false,
+      retryAt,
+      ...errorOptions
+    } = options ?? {}
     super(msg, errorOptions)
-    this.isInternalControl = isInternalControl ?? false
+    this.isInternalControl = isInternalControl
+    this.retryAt = retryAt
   }
 }
 

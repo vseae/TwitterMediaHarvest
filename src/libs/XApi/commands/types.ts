@@ -8,6 +8,7 @@ export interface ResponseMetadata {
   httpStatusCode?: number
   remainingQuota?: number | 'omit'
   quotaResetTime?: Date | 'omit'
+  retryAt?: number
 }
 
 export const enum HttpMethod {

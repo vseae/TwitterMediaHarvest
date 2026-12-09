@@ -37,6 +37,7 @@ export type Query = {
   itemPerPage: number
   filter: {
     userName: '*' | string
+    userId?: string
     mediaType: '*' | MediaType
   }
   hashtags: string[]
@@ -116,6 +117,7 @@ export class SearchDownloadHistoryUseCase implements AsyncUseCase<
       filters: [
         makeUserNameFilter(query.filter.userName),
         makeMediaTypeFilter(query.filter.mediaType),
+        ...(query.filter.userId ? [makeUserIdFilter(query.filter.userId)] : []),
       ],
       orderBy: {
         key: 'downloadTime',
@@ -195,6 +197,11 @@ const makeMediaTypeFilter = (expectedMediaType: MediaType | '*'): Filter =>
   expectedMediaType === '*'
     ? () => true
     : ({ mediaType }) => mediaType === expectedMediaType
+
+const makeUserIdFilter =
+  (expectedUserId: string): Filter =>
+  ({ userId }) =>
+    userId === expectedUserId
 
 const makeUserNameFilter = (userName: string): Filter => {
   const lowerCaseSearchName = userName.toLowerCase()

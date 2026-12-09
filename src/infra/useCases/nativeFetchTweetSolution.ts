@@ -225,6 +225,10 @@ export class NativeFetchTweetSolution implements FetchTweetSolutionWithTransacti
       })
       if (isSuccessfulTweetResult(guestResult))
         return guestResult.value.tweetResult
+      if (command.stopOnRateLimit) {
+        const rateLimit = getRateLimit(guestResult)
+        if (rateLimit) return toErrorResult(rateLimit)
+      }
 
       if (__DEV__)
         // eslint-disable-next-line no-console
@@ -250,7 +254,10 @@ export class NativeFetchTweetSolution implements FetchTweetSolutionWithTransacti
       return toErrorResult(
         new InsufficientQuota(
           `Remaining quota is less than reserved quota (${this.options.reservedQuota}). `,
-          { isInternalControl: true }
+          {
+            isInternalControl: true,
+            retryAt: solutionQuota.quota.resetTime.getTime(),
+          }
         )
       )
     }
@@ -287,6 +294,10 @@ export class NativeFetchTweetSolution implements FetchTweetSolutionWithTransacti
 
         return generalResult.value.tweetResult
       }
+      if (command.stopOnRateLimit) {
+        const rateLimit = getRateLimit(generalResult)
+        if (rateLimit) return toErrorResult(rateLimit)
+      }
 
       if (__DEV__)
         // eslint-disable-next-line no-console
@@ -303,6 +314,10 @@ export class NativeFetchTweetSolution implements FetchTweetSolutionWithTransacti
 
       if (isSuccessfulTweetResult(fallbackResult))
         return fallbackResult.value.tweetResult
+      if (command.stopOnRateLimit) {
+        const rateLimit = getRateLimit(fallbackResult)
+        if (rateLimit) return toErrorResult(rateLimit)
+      }
 
       if (__DEV__)
         // eslint-disable-next-line no-console
@@ -399,6 +414,29 @@ export class NativeFetchTweetSolution implements FetchTweetSolutionWithTransacti
   private calculateUsableQuota(remainingQuota: number): number {
     return Math.max(remainingQuota - this.options.reservedQuota, 0)
   }
+}
+
+function getRateLimit({
+  value,
+  error,
+}: {
+  value?: FetchTweetCommandOutput
+  error?: Error
+}): InsufficientQuota | undefined {
+  const metadata = value?.$metadata
+  const cause = error ?? value?.tweetResult.error
+  if (
+    metadata?.httpStatusCode !== 429 &&
+    !(cause instanceof FetchTweetError && cause.statusCode === 429)
+  )
+    return
+
+  const resetAt = metadata?.quotaResetTime
+  return new InsufficientQuota('Rate limit exceeded', {
+    retryAt:
+      metadata?.retryAt ??
+      (resetAt instanceof Date ? resetAt.getTime() : undefined),
+  })
 }
 
 type ValidQuotaValue = {

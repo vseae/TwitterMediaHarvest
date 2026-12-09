@@ -190,4 +190,29 @@ describe('unit test for latest fetch tweet command', () => {
     expect(result.tweetResult.error instanceof FetchTweetError).toBeTrue()
     expect(result.tweetResult.value).toBeUndefined()
   })
+
+  it.each(['30', 'Wed, 09 Dec 2026 00:00:30 GMT'])(
+    'reads Retry-After from a 429 response (%s)',
+    async retryAfter => {
+      const now = Date.parse('2026-12-09T00:00:00Z')
+      const clock = jest.spyOn(Date, 'now').mockReturnValue(now)
+      const command = new LatestFetchTweetCommand({
+        tweetId: '123',
+        csrfToken: 'token',
+        cacheProvider: mockCache,
+      })
+
+      try {
+        const result = await command.resolveResponse(
+          new Response(null, {
+            status: 429,
+            headers: { 'Retry-After': retryAfter },
+          })
+        )
+        expect(result.$metadata.retryAt).toBe(now + 30_000)
+      } finally {
+        clock.mockRestore()
+      }
+    }
+  )
 })

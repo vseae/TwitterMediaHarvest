@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.7)\n"
-"POT-Creation-Date: 2026-06-18 15:04+0800\n"
+"POT-Creation-Date: 2026-12-09 11:08+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -18,6 +18,172 @@ msgstr "Téléchargez en un clic les vidéos et images depuis Twitter ou TweetDe
 msgctxt "app"
 msgid "appName"
 msgstr "Media Harvest : X (Twitter) — Téléchargeur de médias"
+
+#: src/pages/app/DownloadTasks.tsx:239
+msgctxt "downloadTasks"
+msgid "{{completed}} of {{total}} files complete"
+msgstr "{{completed}} fichiers sur {{total}} terminés"
+
+#: src/pages/app/DownloadTasks.tsx:245
+msgctxt "downloadTasks"
+msgid "{{count}} posts could not be prepared"
+msgstr "{{count}} publications n’ont pas pu être préparées"
+
+#: src/contentScript/batchDownloadPanel.ts:122
+msgctxt "downloadTasks"
+msgid "{{ready}} ready · {{missing}} need lookup"
+msgstr "{{ready}} ready · {{missing}} need lookup"
+
+#: src/pages/app/Options.tsx:151
+msgctxt "downloadTasks"
+msgid "Active downloads"
+msgstr "Téléchargements en cours"
+
+#: src/pages/app/DownloadTasks.tsx:280
+msgctxt "downloadTasks"
+msgid "Complete"
+msgstr "Terminé"
+
+#: src/pages/app/Options.tsx:154
+msgctxt "downloadTasks"
+msgid "Completed downloads"
+msgstr "Téléchargements terminés"
+
+#: src/pages/app/DownloadTasks.tsx:219
+msgctxt "downloadTasks"
+msgid "Continue post lookup"
+msgstr "Continue post lookup"
+
+#: src/pages/app/DownloadTasks.tsx:154
+msgctxt "downloadTasks"
+msgid "Download batch"
+msgstr "Téléchargement par lot"
+
+#: src/contentScript/batchDownloadPanel.ts:47
+msgctxt "downloadTasks"
+msgid "Download browsed posts"
+msgstr "Télécharger les publications consultées"
+
+#: src/contentScript/batchDownloadPanel.ts:116
+msgctxt "downloadTasks"
+msgid "Download ready posts ({{count}})"
+msgstr "Download ready posts ({{count}})"
+
+#: src/pages/app/DownloadTasks.tsx:278
+msgctxt "downloadTasks"
+msgid "Downloading"
+msgstr "Téléchargement en cours"
+
+#: src/pages/app/DownloadTasks.tsx:232
+#: src/pages/app/DownloadTasks.tsx:281
+msgctxt "downloadTasks"
+msgid "Failed"
+msgstr "Échec"
+
+#: src/contentScript/batchDownloadPanel.ts:173
+msgctxt "downloadTasks"
+msgid "Has download history"
+msgstr "Dans l’historique de téléchargement"
+
+#: src/contentScript/batchDownloadPanel.ts:192
+#: src/pages/app/DownloadTasks.tsx:336
+msgctxt "downloadTasks"
+msgid "Loading download tasks"
+msgstr "Chargement des tâches de téléchargement"
+
+#: src/contentScript/batchDownloadPanel.ts:119
+msgctxt "downloadTasks"
+msgid "Look up posts ({{count}})"
+msgstr "Look up posts ({{count}})"
+
+#: src/contentScript/batchDownloadPanel.ts:179
+msgctxt "downloadTasks"
+msgid "Needs lookup"
+msgstr "Needs lookup"
+
+#: src/pages/app/DownloadTasks.tsx:101
+msgctxt "downloadTasks"
+msgid "No download tasks yet."
+msgstr "Aucune tâche de téléchargement pour le moment."
+
+#: src/contentScript/batchDownloadPanel.ts:212
+msgctxt "downloadTasks"
+msgid "No media posts have been loaded on this page yet."
+msgstr "Aucune publication avec un média n’a encore été chargée sur cette page."
+
+#: src/serviceWorker/messageHandlers/downloadTasks.ts:139
+msgctxt "downloadTasks"
+msgid "Open an X tab to look up the remaining posts."
+msgstr "Open an X tab to look up the remaining posts."
+
+#: src/pages/app/DownloadTasks.tsx:170
+msgctxt "downloadTasks"
+msgid "Pause"
+msgstr "Mettre en pause"
+
+#: src/pages/app/DownloadTasks.tsx:163
+#: src/pages/app/DownloadTasks.tsx:279
+msgctxt "downloadTasks"
+msgid "Paused"
+msgstr "En pause"
+
+#: src/pages/app/DownloadTasks.tsx:205
+msgctxt "downloadTasks"
+msgid "Posts still needing lookup ({{count}})"
+msgstr "Posts still needing lookup ({{count}})"
+
+#: src/contentScript/batchDownloadPanel.ts:114
+#: src/pages/app/DownloadTasks.tsx:229
+msgctxt "downloadTasks"
+msgid "Preparing files"
+msgstr "Préparation des fichiers"
+
+#: src/pages/app/DownloadTasks.tsx:276
+msgctxt "downloadTasks"
+msgid "Queued"
+msgstr "Dans la file d’attente"
+
+#: src/pages/app/DownloadTasks.tsx:179
+msgctxt "downloadTasks"
+msgid "Resume"
+msgstr "Reprendre"
+
+#: src/pages/app/DownloadTasks.tsx:189
+msgctxt "downloadTasks"
+msgid "Retry failed files"
+msgstr "Réessayer les fichiers en échec"
+
+#: src/contentScript/batchDownloadPanel.ts:70
+msgctxt "downloadTasks"
+msgid "Select all posts"
+msgstr "Sélectionner toutes les publications"
+
+#: src/pages/app/DownloadTasks.tsx:282
+msgctxt "downloadTasks"
+msgid "Sent to Aria2"
+msgstr "Envoyé à Aria2"
+
+#: src/pages/app/DownloadTasks.tsx:277
+msgctxt "downloadTasks"
+msgid "Submitting"
+msgstr "Envoi en cours"
+
+#: src/contentScript/batchDownloadPanel.ts:286
+msgctxt "downloadTasks"
+msgid "The batch is saved. Continue lookup in the extension settings under History."
+msgstr ""
+"Le lot est enregistré. Poursuivez la recherche dans l’historique des "
+"paramètres de l’extension."
+
+#: src/contentScript/batchDownloadPanel.ts:290
+msgctxt "downloadTasks"
+msgid "The batch is saved. You can close the X tab."
+msgstr "Le lot a été enregistré. Vous pouvez fermer l’onglet X."
+
+#: src/pages/app/DownloadTasks.tsx:198
+msgctxt "downloadTasks"
+msgid "X limited post lookup. Try again after {{time}}."
+msgstr "X limited post lookup. Try again after {{time}}."
 
 #: src/pages/hooks/useExtensionConflictDiagnostic.ts:308
 msgctxt "hook:useExtensionConflictDiagnostic"
@@ -316,17 +482,17 @@ msgctxt "options:footBar:text"
 msgid "or"
 msgstr "ou"
 
-#: src/pages/components/GeneralOptions.tsx:227
+#: src/pages/components/GeneralOptions.tsx:233
 msgctxt "options:general"
 msgid "Ask where to save files."
 msgstr "Demander où enregistrer les fichiers."
 
-#: src/pages/components/GeneralOptions.tsx:277
+#: src/pages/components/GeneralOptions.tsx:283
 msgctxt "options:general"
 msgid "Create sub-directory"
 msgstr "Créer un sous-dossier"
 
-#: src/pages/components/GeneralOptions.tsx:279
+#: src/pages/components/GeneralOptions.tsx:285
 msgctxt "options:general"
 msgid ""
 "Create sub-directory under the default download directory. Sub-directory "
@@ -335,17 +501,17 @@ msgstr ""
 "Créer un sous-dossier dans le répertoire de téléchargement par défaut. Les "
 "sous-dossiers peuvent être séparés par '/'."
 
-#: src/pages/components/GeneralOptions.tsx:244
+#: src/pages/components/GeneralOptions.tsx:250
 msgctxt "options:general"
 msgid "Filename pattern"
 msgstr "Modèle de nom de fichier"
 
-#: src/pages/components/GeneralOptions.tsx:317
+#: src/pages/components/GeneralOptions.tsx:323
 msgctxt "options:general"
 msgid "Group Files"
 msgstr "Grouper les fichiers"
 
-#: src/pages/components/GeneralOptions.tsx:318
+#: src/pages/components/GeneralOptions.tsx:324
 msgctxt "options:general"
 msgid "Group files by the selected attribute."
 msgstr "Grouper les fichiers selon l'attribut sélectionné."
@@ -360,7 +526,7 @@ msgctxt "options:general"
 msgid "Invalid pattern. The pattern must include `Tweet ID` + `Serial` or `Hash`."
 msgstr "Modèle invalide. Le modèle doit inclure `Tweet ID` + `Serial` ou `Hash`."
 
-#: src/pages/components/GeneralOptions.tsx:228
+#: src/pages/components/GeneralOptions.tsx:234
 msgctxt "options:general"
 msgid ""
 "Show the file chooser or not when download is triggered. Recommend to "
@@ -369,22 +535,22 @@ msgstr ""
 "Afficher ou non le sélecteur de fichiers lors du déclenchement du "
 "téléchargement. Il est recommandé de désactiver cette option."
 
-#: src/pages/components/GeneralOptions.tsx:245
+#: src/pages/components/GeneralOptions.tsx:251
 msgctxt "options:general"
 msgid "You can choose what info to be included in the filename."
 msgstr "Vous pouvez choisir quelles informations inclure dans le nom de fichier."
 
-#: src/pages/components/GeneralOptions.tsx:401
+#: src/pages/components/GeneralOptions.tsx:407
 msgctxt "options:general:button"
 msgid "Reset"
 msgstr "Réinitialiser"
 
-#: src/pages/components/GeneralOptions.tsx:409
+#: src/pages/components/GeneralOptions.tsx:415
 msgctxt "options:general:button"
 msgid "Save"
 msgstr "Enregistrer"
 
-#: src/pages/components/GeneralOptions.tsx:326
+#: src/pages/components/GeneralOptions.tsx:332
 #: src/pages/components/GeneralOptions.tsx:55
 msgctxt "options:general:filenameToken"
 msgid "Account"
@@ -425,6 +591,11 @@ msgctxt "options:general:filenameToken"
 msgid "Serial"
 msgstr "Numéro de série"
 
+#: src/pages/components/GeneralOptions.tsx:120
+msgctxt "options:general:filenameToken"
+msgid "Tweet Content"
+msgstr ""
+
 #: src/pages/components/GeneralOptions.tsx:100
 msgctxt "options:general:filenameToken"
 msgid "Tweet Date"
@@ -450,12 +621,12 @@ msgctxt "options:general:filenameToken"
 msgid "Tweet_Datetime"
 msgstr "Tweet_DateHeure"
 
-#: src/pages/components/History.tsx:545
+#: src/pages/components/History.tsx:564
 msgctxt "options:history"
 msgid "Are you sure you want to import this history file?"
 msgstr "Êtes-vous sûr de vouloir importer ce fichier d'historique ?"
 
-#: src/pages/components/History.tsx:527
+#: src/pages/components/History.tsx:546
 msgctxt "options:history"
 msgid ""
 "Cannot access the selected file. Please grant permission to read the file "
@@ -464,125 +635,135 @@ msgstr ""
 "Impossible d'accéder au fichier sélectionné. Veuillez autoriser la lecture "
 "du fichier et réessayer."
 
-#: src/pages/components/History.tsx:359
-#: src/pages/components/History.tsx:364
+#: src/pages/app/Options.tsx:157
+msgctxt "options:history"
+msgid "Download records"
+msgstr "Historique des téléchargements"
+
+#: src/pages/components/History.tsx:360
+#: src/pages/components/History.tsx:365
 msgctxt "options:history"
 msgid "Export"
 msgstr "Exporter"
 
-#: src/pages/components/History.tsx:695
+#: src/pages/components/History.tsx:714
 msgctxt "options:history"
 msgid "Failed to export file."
 msgstr "Échec de l'exportation du fichier."
 
-#: src/pages/components/History.tsx:558
+#: src/pages/components/History.tsx:577
 msgctxt "options:history"
 msgid "Failed to import file."
 msgstr "Échec de l'importation du fichier."
 
-#: src/pages/components/History.tsx:351
-#: src/pages/components/History.tsx:356
+#: src/pages/components/History.tsx:352
+#: src/pages/components/History.tsx:357
 msgctxt "options:history"
 msgid "Import"
 msgstr "Importer"
 
-#: src/pages/components/History.tsx:555
+#: src/pages/components/History.tsx:574
 msgctxt "options:history"
 msgid "Invalid format."
 msgstr "Format invalide."
 
-#: src/pages/components/History.tsx:317
+#: src/pages/components/History.tsx:318
 msgctxt "options:history"
 msgid "Next page"
 msgstr "Page suivante"
 
-#: src/pages/components/History.tsx:307
+#: src/pages/components/History.tsx:308
 msgctxt "options:history"
 msgid "Previous page"
 msgstr "Page précédente"
 
-#: src/pages/components/History.tsx:333
+#: src/pages/components/History.tsx:334
 msgctxt "options:history"
 msgid "Refresh"
 msgstr "Actualiser"
 
-#: src/pages/components/History.tsx:563
+#: src/pages/components/History.tsx:582
 msgctxt "options:history"
 msgid "The history file has been imported successfully."
 msgstr "Le fichier d'historique a été importé avec succès."
 
-#: src/pages/components/History.tsx:412
+#: src/pages/components/History.tsx:390
+msgctxt "options:history:input:placeholder"
+msgid "Account ID"
+msgstr "ID du compte"
+
+#: src/pages/components/History.tsx:421
 msgctxt "options:history:input:placeholder"
 msgid "Username"
 msgstr "Nom d'utilisateur"
 
-#: src/pages/components/History.tsx:158
+#: src/pages/components/History.tsx:159
 msgctxt "options:history:mediaType"
 msgid "Image"
 msgstr "Image"
 
-#: src/pages/components/History.tsx:164
-#: src/pages/components/History.tsx:167
+#: src/pages/components/History.tsx:165
+#: src/pages/components/History.tsx:168
 msgctxt "options:history:mediaType"
 msgid "Mixed"
 msgstr "Mixte"
 
-#: src/pages/components/History.tsx:161
+#: src/pages/components/History.tsx:162
 msgctxt "options:history:mediaType"
 msgid "Video"
 msgstr "Vidéo"
 
-#: src/pages/components/History.tsx:427
+#: src/pages/components/History.tsx:446
 msgctxt "options:history:mediaType:option"
 msgid "All"
 msgstr "Tous"
 
-#: src/pages/components/History.tsx:430
+#: src/pages/components/History.tsx:449
 msgctxt "options:history:mediaType:option"
 msgid "Image"
 msgstr "Image"
 
-#: src/pages/components/History.tsx:436
+#: src/pages/components/History.tsx:455
 msgctxt "options:history:mediaType:option"
 msgid "Mixed"
 msgstr "Mixte"
 
-#: src/pages/components/History.tsx:433
+#: src/pages/components/History.tsx:452
 msgctxt "options:history:mediaType:option"
 msgid "Video"
 msgstr "Vidéo"
 
-#: src/pages/components/History.tsx:419
+#: src/pages/components/History.tsx:438
 msgctxt "options:history:select"
 msgid "Select media type"
 msgstr "Sélectionner le type de média"
 
-#: src/pages/components/History.tsx:231
+#: src/pages/components/History.tsx:232
 msgctxt "options:history:table:head"
 msgid "actions"
 msgstr "Actions"
 
-#: src/pages/components/History.tsx:230
+#: src/pages/components/History.tsx:231
 msgctxt "options:history:table:head"
 msgid "download time"
 msgstr "Heure du téléchargement"
 
-#: src/pages/components/History.tsx:229
+#: src/pages/components/History.tsx:230
 msgctxt "options:history:table:head"
 msgid "post time"
 msgstr "Heure de publication"
 
-#: src/pages/components/History.tsx:226
+#: src/pages/components/History.tsx:227
 msgctxt "options:history:table:head"
 msgid "thumbnail"
 msgstr "Vignette"
 
-#: src/pages/components/History.tsx:228
+#: src/pages/components/History.tsx:229
 msgctxt "options:history:table:head"
 msgid "type"
 msgstr "Type"
 
-#: src/pages/components/History.tsx:227
+#: src/pages/components/History.tsx:228
 msgctxt "options:history:table:head"
 msgid "user"
 msgstr "Utilisateur"
@@ -621,37 +802,37 @@ msgctxt "options:integrations"
 msgid "Transfer the download to Aria2 via {{aria2-extension}}."
 msgstr "Transférer le téléchargement vers Aria2 via {{aria2-extension}}."
 
-#: src/pages/app/Options.tsx:161
+#: src/pages/app/Options.tsx:194
 #: src/pages/components/SideMenu.tsx:86
 msgctxt "options:sideMenu"
 msgid "About"
 msgstr "À propos"
 
-#: src/pages/app/Options.tsx:173
+#: src/pages/app/Options.tsx:206
 #: src/pages/components/SideMenu.tsx:80
 msgctxt "options:sideMenu"
 msgid "Diagnostics"
 msgstr "Diagnostics"
 
-#: src/pages/app/Options.tsx:119
+#: src/pages/app/Options.tsx:125
 #: src/pages/components/SideMenu.tsx:62
 msgctxt "options:sideMenu"
 msgid "Features"
 msgstr "Fonctionnalités"
 
-#: src/pages/app/Options.tsx:108
+#: src/pages/app/Options.tsx:114
 #: src/pages/components/SideMenu.tsx:56
 msgctxt "options:sideMenu"
 msgid "General"
 msgstr "Général"
 
-#: src/pages/app/Options.tsx:139
+#: src/pages/app/Options.tsx:145
 #: src/pages/components/SideMenu.tsx:74
 msgctxt "options:sideMenu"
 msgid "History"
 msgstr "Historique"
 
-#: src/pages/app/Options.tsx:127
+#: src/pages/app/Options.tsx:133
 #: src/pages/components/SideMenu.tsx:68
 msgctxt "options:sideMenu"
 msgid "Integrations"
@@ -686,134 +867,3 @@ msgstr "Signaler un problème"
 msgctxt "popup"
 msgid "Video thumbnail"
 msgstr "Vignette vidéo"
-
-#: src/pages/app/DownloadTasks.tsx:401
-msgctxt "downloadTasks"
-msgid "{{completed}} of {{total}} files complete"
-msgstr "{{completed}} fichiers sur {{total}} terminés"
-
-#: src/pages/app/DownloadTasks.tsx:407
-msgctxt "downloadTasks"
-msgid "{{count}} posts could not be prepared"
-msgstr "{{count}} publications n’ont pas pu être préparées"
-
-#: src/pages/app/DownloadTasks.tsx:171
-msgctxt "downloadTasks"
-msgid "{{count}} selected"
-msgstr "{{count}} sélectionnées"
-
-#: src/pages/app/DownloadTasks.tsx:442
-msgctxt "downloadTasks"
-msgid "Complete"
-msgstr "Terminé"
-
-#: src/pages/app/DownloadTasks.tsx:356
-msgctxt "downloadTasks"
-msgid "Download batch"
-msgstr "Téléchargement par lot"
-
-#: src/pages/app/DownloadTasks.tsx:50
-#: src/pages/app/Popup.tsx:257
-msgctxt "downloadTasks"
-msgid "Download browsed posts"
-msgstr "Télécharger les publications consultées"
-
-#: src/pages/app/DownloadTasks.tsx:51
-#: src/pages/app/DownloadTasks.tsx:55
-#: src/pages/app/Popup.tsx:264
-msgctxt "downloadTasks"
-msgid "Download tasks"
-msgstr "Tâches de téléchargement"
-
-#: src/pages/app/DownloadTasks.tsx:440
-msgctxt "downloadTasks"
-msgid "Downloading"
-msgstr "Téléchargement en cours"
-
-#: src/pages/app/DownloadTasks.tsx:443
-msgctxt "downloadTasks"
-msgid "Failed"
-msgstr "Échec"
-
-#: src/pages/app/DownloadTasks.tsx:237
-msgctxt "downloadTasks"
-msgid "Has download history"
-msgstr "Dans l’historique de téléchargement"
-
-#: src/pages/app/DownloadTasks.tsx:498
-msgctxt "downloadTasks"
-msgid "Loading download tasks"
-msgstr "Chargement des tâches de téléchargement"
-
-#: src/pages/app/DownloadTasks.tsx:306
-msgctxt "downloadTasks"
-msgid "No download tasks yet."
-msgstr "Aucune tâche de téléchargement pour le moment."
-
-#: src/pages/app/DownloadTasks.tsx:141
-msgctxt "downloadTasks"
-msgid "No media posts have been loaded on this page yet."
-msgstr "Aucune publication avec un média n’a encore été chargée sur cette page."
-
-#: src/pages/app/DownloadTasks.tsx:132
-msgctxt "downloadTasks"
-msgid "Open an X timeline, search, bookmarks, or a profile to collect media posts."
-msgstr ""
-"Ouvrez le fil, la recherche, les signets ou un profil sur X pour collecter "
-"les publications avec des médias."
-
-#: src/pages/app/DownloadTasks.tsx:372
-msgctxt "downloadTasks"
-msgid "Pause"
-msgstr "Mettre en pause"
-
-#: src/pages/app/DownloadTasks.tsx:365
-#: src/pages/app/DownloadTasks.tsx:441
-msgctxt "downloadTasks"
-msgid "Paused"
-msgstr "En pause"
-
-#: src/pages/app/DownloadTasks.tsx:179
-msgctxt "downloadTasks"
-msgid "Preparing files"
-msgstr "Préparation des fichiers"
-
-#: src/pages/app/DownloadTasks.tsx:438
-msgctxt "downloadTasks"
-msgid "Queued"
-msgstr "Dans la file d’attente"
-
-#: src/pages/app/DownloadTasks.tsx:381
-msgctxt "downloadTasks"
-msgid "Resume"
-msgstr "Reprendre"
-
-#: src/pages/app/DownloadTasks.tsx:391
-msgctxt "downloadTasks"
-msgid "Retry failed files"
-msgstr "Réessayer les fichiers en échec"
-
-#: src/pages/app/DownloadTasks.tsx:167
-msgctxt "downloadTasks"
-msgid "Select all posts"
-msgstr "Sélectionner toutes les publications"
-
-#: src/pages/app/DownloadTasks.tsx:444
-msgctxt "downloadTasks"
-msgid "Sent to Aria2"
-msgstr "Envoyé à Aria2"
-
-#: src/pages/app/DownloadTasks.tsx:182
-msgctxt "downloadTasks"
-msgid "Start download"
-msgstr "Lancer le téléchargement"
-
-#: src/pages/app/DownloadTasks.tsx:439
-msgctxt "downloadTasks"
-msgid "Submitting"
-msgstr "Envoi en cours"
-
-#: src/pages/app/DownloadTasks.tsx:296
-msgctxt "downloadTasks"
-msgid "The batch is saved. You can close the X tab."
-msgstr "Le lot a été enregistré. Vous pouvez fermer l’onglet X."

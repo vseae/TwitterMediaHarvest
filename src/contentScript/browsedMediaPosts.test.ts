@@ -1,5 +1,84 @@
 /** @jest-environment jsdom */
+import { WebExtAction } from '#libs/webExtMessage'
 import { BrowsedMediaPosts } from './browsedMediaPosts'
+import TwitterMediaObserver from './observers/TwitterMediaObserver'
+import { fireEvent, screen } from '@testing-library/dom'
+import { runtime } from 'webextension-polyfill'
+
+jest.mock(
+  '#assets/icons/twitter-download.svg',
+  () => '<svg viewBox="0 0 24 24"></svg>'
+)
+
+test('finds a video in the new X timeline and adds a download button to its post controls', () => {
+  document.body.innerHTML = `
+    <main>
+      <div role="link" data-navigation-stop data-href="/alice/status/10">
+        <a aria-hidden="true" href="/alice/status/10"></a>
+        <div data-ujs-media-wrapper>
+          <video></video>
+          <div role="group" aria-label="Video timeline"><div role="slider"></div></div>
+        </div>
+        <div role="group" aria-label="41 replies">
+          <div><button class="x-engagement-button"><svg></svg></button></div>
+          <a href="/alice/status/10/analytics"></a>
+        </div>
+      </div>
+    </main>
+  `
+  const send = jest
+    .spyOn(runtime, 'sendMessage')
+    .mockResolvedValue({ status: 'ok', payload: { isExist: false } })
+  try {
+    const posts = new BrowsedMediaPosts().collect(
+      new URL('https://x.com/alice'),
+      document.querySelector('main')
+    )
+    new TwitterMediaObserver().observeRoot()
+    const actionBar = screen.getByRole('group', { name: '41 replies' })
+    const button = actionBar.querySelector('[data-testid="harvester-button"]')
+
+    expect({ posts, button: !!button }).toMatchObject({
+      posts: [{ screenName: 'alice', tweetId: '10' }],
+      button: true,
+    })
+    fireEvent.click(button!)
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: WebExtAction.DownloadMedia,
+        payload: { screenName: 'alice', tweetId: '10' },
+      })
+    )
+  } finally {
+    document.body.replaceChildren()
+    send.mockRestore()
+  }
+})
+
+test('collects new X photo posts and skips posts containing only quoted media', () => {
+  const list = document.createElement('main')
+  list.innerHTML = `
+    <div role="link" data-navigation-stop data-href="/alice/status/10">
+      <a data-ujs-media-wrapper href="/alice/status/10/photo/1">
+        <img src="https://pbs.twimg.com/media/photo">
+      </a>
+    </div>
+    <div role="link" data-navigation-stop data-href="/alice/status/11">
+      <div role="link" data-href="/bob/status/12">
+        <div data-ujs-media-wrapper><video></video></div>
+      </div>
+    </div>
+  `
+  expect(
+    new BrowsedMediaPosts().collect(new URL('https://x.com/alice/media'), list)
+  ).toMatchObject([
+    {
+      screenName: 'alice',
+      tweetId: '10',
+      thumbnail: 'https://pbs.twimg.com/media/photo',
+    },
+  ])
+})
 
 test('retains one entry per media post until the current X page changes', () => {
   const posts = new BrowsedMediaPosts()

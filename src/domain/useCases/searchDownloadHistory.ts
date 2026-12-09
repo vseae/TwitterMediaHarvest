@@ -21,6 +21,7 @@ export type QueryResult =
 
 export type Filter = (item: {
   tweetId: string
+  userId: string
   screenName: string
   displayName: string
   mediaType: MediaType

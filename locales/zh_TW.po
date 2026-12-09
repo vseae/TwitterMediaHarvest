@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: twitter-media-harvest (4.5.7)\n"
-"POT-Creation-Date: 2026-06-18 15:04+0800\n"
+"POT-Creation-Date: 2026-12-09 11:08+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: Elton Chou <plscd748@gmail.com>\n"
 "Language-Team: \n"
@@ -18,6 +18,170 @@ msgstr "一鍵從 twitter 或 TweetDeck 下載影片和圖片。"
 msgctxt "app"
 msgid "appName"
 msgstr "Media Harvest : X (twitter) 多媒體下載器"
+
+#: src/pages/app/DownloadTasks.tsx:239
+msgctxt "downloadTasks"
+msgid "{{completed}} of {{total}} files complete"
+msgstr "已完成 {{completed}} / {{total}} 個檔案"
+
+#: src/pages/app/DownloadTasks.tsx:245
+msgctxt "downloadTasks"
+msgid "{{count}} posts could not be prepared"
+msgstr "有 {{count}} 則貼文準備失敗"
+
+#: src/contentScript/batchDownloadPanel.ts:122
+msgctxt "downloadTasks"
+msgid "{{ready}} ready · {{missing}} need lookup"
+msgstr "{{ready}} 則可下載 · {{missing}} 則待補查"
+
+#: src/pages/app/Options.tsx:151
+msgctxt "downloadTasks"
+msgid "Active downloads"
+msgstr "正在下載"
+
+#: src/pages/app/DownloadTasks.tsx:280
+msgctxt "downloadTasks"
+msgid "Complete"
+msgstr "已完成"
+
+#: src/pages/app/Options.tsx:154
+msgctxt "downloadTasks"
+msgid "Completed downloads"
+msgstr "已完成"
+
+#: src/pages/app/DownloadTasks.tsx:219
+msgctxt "downloadTasks"
+msgid "Continue post lookup"
+msgstr "繼續補查貼文"
+
+#: src/pages/app/DownloadTasks.tsx:154
+msgctxt "downloadTasks"
+msgid "Download batch"
+msgstr "批次下載"
+
+#: src/contentScript/batchDownloadPanel.ts:47
+msgctxt "downloadTasks"
+msgid "Download browsed posts"
+msgstr "批次下載本頁"
+
+#: src/contentScript/batchDownloadPanel.ts:116
+msgctxt "downloadTasks"
+msgid "Download ready posts ({{count}})"
+msgstr "下載已就緒的貼文（{{count}}）"
+
+#: src/pages/app/DownloadTasks.tsx:278
+msgctxt "downloadTasks"
+msgid "Downloading"
+msgstr "下載中"
+
+#: src/pages/app/DownloadTasks.tsx:232
+#: src/pages/app/DownloadTasks.tsx:281
+msgctxt "downloadTasks"
+msgid "Failed"
+msgstr "失敗"
+
+#: src/contentScript/batchDownloadPanel.ts:173
+msgctxt "downloadTasks"
+msgid "Has download history"
+msgstr "有下載記錄"
+
+#: src/contentScript/batchDownloadPanel.ts:192
+#: src/pages/app/DownloadTasks.tsx:336
+msgctxt "downloadTasks"
+msgid "Loading download tasks"
+msgstr "正在載入下載任務"
+
+#: src/contentScript/batchDownloadPanel.ts:119
+msgctxt "downloadTasks"
+msgid "Look up posts ({{count}})"
+msgstr "補查貼文（{{count}}）"
+
+#: src/contentScript/batchDownloadPanel.ts:179
+msgctxt "downloadTasks"
+msgid "Needs lookup"
+msgstr "待補查"
+
+#: src/pages/app/DownloadTasks.tsx:101
+msgctxt "downloadTasks"
+msgid "No download tasks yet."
+msgstr "尚無下載任務。"
+
+#: src/contentScript/batchDownloadPanel.ts:212
+msgctxt "downloadTasks"
+msgid "No media posts have been loaded on this page yet."
+msgstr "本頁尚未載入可下載的媒體貼文。"
+
+#: src/serviceWorker/messageHandlers/downloadTasks.ts:139
+msgctxt "downloadTasks"
+msgid "Open an X tab to look up the remaining posts."
+msgstr "請開啟一個 X 分頁，再補查剩餘貼文。"
+
+#: src/pages/app/DownloadTasks.tsx:170
+msgctxt "downloadTasks"
+msgid "Pause"
+msgstr "暫停"
+
+#: src/pages/app/DownloadTasks.tsx:163
+#: src/pages/app/DownloadTasks.tsx:279
+msgctxt "downloadTasks"
+msgid "Paused"
+msgstr "已暫停"
+
+#: src/pages/app/DownloadTasks.tsx:205
+msgctxt "downloadTasks"
+msgid "Posts still needing lookup ({{count}})"
+msgstr "待補查的貼文（{{count}}）"
+
+#: src/contentScript/batchDownloadPanel.ts:114
+#: src/pages/app/DownloadTasks.tsx:229
+msgctxt "downloadTasks"
+msgid "Preparing files"
+msgstr "正在準備檔案"
+
+#: src/pages/app/DownloadTasks.tsx:276
+msgctxt "downloadTasks"
+msgid "Queued"
+msgstr "排隊中"
+
+#: src/pages/app/DownloadTasks.tsx:179
+msgctxt "downloadTasks"
+msgid "Resume"
+msgstr "繼續"
+
+#: src/pages/app/DownloadTasks.tsx:189
+msgctxt "downloadTasks"
+msgid "Retry failed files"
+msgstr "重試失敗的檔案"
+
+#: src/contentScript/batchDownloadPanel.ts:70
+msgctxt "downloadTasks"
+msgid "Select all posts"
+msgstr "選取所有貼文"
+
+#: src/pages/app/DownloadTasks.tsx:282
+msgctxt "downloadTasks"
+msgid "Sent to Aria2"
+msgstr "已交給 Aria2"
+
+#: src/pages/app/DownloadTasks.tsx:277
+msgctxt "downloadTasks"
+msgid "Submitting"
+msgstr "正在提交"
+
+#: src/contentScript/batchDownloadPanel.ts:286
+msgctxt "downloadTasks"
+msgid "The batch is saved. Continue lookup in the extension settings under History."
+msgstr "批次工作已儲存。請到擴充功能設定中的「下載歷史」繼續查找貼文。"
+
+#: src/contentScript/batchDownloadPanel.ts:290
+msgctxt "downloadTasks"
+msgid "The batch is saved. You can close the X tab."
+msgstr "批次已加入佇列，可以關閉 X 分頁。"
+
+#: src/pages/app/DownloadTasks.tsx:198
+msgctxt "downloadTasks"
+msgid "X limited post lookup. Try again after {{time}}."
+msgstr "X 限制了貼文查詢。請在 {{time}} 後重試。"
 
 #: src/pages/hooks/useExtensionConflictDiagnostic.ts:308
 msgctxt "hook:useExtensionConflictDiagnostic"
@@ -304,34 +468,34 @@ msgctxt "options:footBar:text"
 msgid "or"
 msgstr "或"
 
-#: src/pages/components/GeneralOptions.tsx:227
+#: src/pages/components/GeneralOptions.tsx:233
 msgctxt "options:general"
 msgid "Ask where to save files."
 msgstr "詢問檔案存放位置。"
 
-#: src/pages/components/GeneralOptions.tsx:277
+#: src/pages/components/GeneralOptions.tsx:283
 msgctxt "options:general"
 msgid "Create sub-directory"
 msgstr "新增子資料夾"
 
-#: src/pages/components/GeneralOptions.tsx:279
+#: src/pages/components/GeneralOptions.tsx:285
 msgctxt "options:general"
 msgid ""
 "Create sub-directory under the default download directory. Sub-directory "
 "can be seperated with \"/\"."
 msgstr "在預設下載資料夾中新增一個子資料夾。使用 \"/\" 區分多個子資料夾。"
 
-#: src/pages/components/GeneralOptions.tsx:244
+#: src/pages/components/GeneralOptions.tsx:250
 msgctxt "options:general"
 msgid "Filename pattern"
 msgstr "檔案名稱樣式"
 
-#: src/pages/components/GeneralOptions.tsx:317
+#: src/pages/components/GeneralOptions.tsx:323
 msgctxt "options:general"
 msgid "Group Files"
 msgstr "群組檔案"
 
-#: src/pages/components/GeneralOptions.tsx:318
+#: src/pages/components/GeneralOptions.tsx:324
 msgctxt "options:general"
 msgid "Group files by the selected attribute."
 msgstr "使用選擇的屬性群組檔案。"
@@ -346,29 +510,29 @@ msgctxt "options:general"
 msgid "Invalid pattern. The pattern must include `Tweet ID` + `Serial` or `Hash`."
 msgstr "無效的樣式。 必須包含 `推特 ID` + `序列號` 或 `雜湊值`。"
 
-#: src/pages/components/GeneralOptions.tsx:228
+#: src/pages/components/GeneralOptions.tsx:234
 msgctxt "options:general"
 msgid ""
 "Show the file chooser or not when download is triggered. Recommend to "
 "disable this option."
 msgstr "每次下載都詢問檔案存放位置。 推薦關閉此設定。"
 
-#: src/pages/components/GeneralOptions.tsx:245
+#: src/pages/components/GeneralOptions.tsx:251
 msgctxt "options:general"
 msgid "You can choose what info to be included in the filename."
 msgstr "選擇需要哪些資訊包含在檔案名稱。"
 
-#: src/pages/components/GeneralOptions.tsx:401
+#: src/pages/components/GeneralOptions.tsx:407
 msgctxt "options:general:button"
 msgid "Reset"
 msgstr "重置"
 
-#: src/pages/components/GeneralOptions.tsx:409
+#: src/pages/components/GeneralOptions.tsx:415
 msgctxt "options:general:button"
 msgid "Save"
 msgstr "保存"
 
-#: src/pages/components/GeneralOptions.tsx:326
+#: src/pages/components/GeneralOptions.tsx:332
 #: src/pages/components/GeneralOptions.tsx:55
 msgctxt "options:general:filenameToken"
 msgid "Account"
@@ -409,6 +573,11 @@ msgctxt "options:general:filenameToken"
 msgid "Serial"
 msgstr "序列號"
 
+#: src/pages/components/GeneralOptions.tsx:120
+msgctxt "options:general:filenameToken"
+msgid "Tweet Content"
+msgstr ""
+
 #: src/pages/components/GeneralOptions.tsx:100
 msgctxt "options:general:filenameToken"
 msgid "Tweet Date"
@@ -434,137 +603,147 @@ msgctxt "options:general:filenameToken"
 msgid "Tweet_Datetime"
 msgstr "推特_日期時間"
 
-#: src/pages/components/History.tsx:545
+#: src/pages/components/History.tsx:564
 msgctxt "options:history"
 msgid "Are you sure you want to import this history file?"
 msgstr "確定要匯入這個歷史檔案嗎?"
 
-#: src/pages/components/History.tsx:527
+#: src/pages/components/History.tsx:546
 msgctxt "options:history"
 msgid ""
 "Cannot access the selected file. Please grant permission to read the file "
 "and try again."
 msgstr "無法讀取所選文件，請授權讀取文件的權限並重試。"
 
-#: src/pages/components/History.tsx:359
-#: src/pages/components/History.tsx:364
+#: src/pages/app/Options.tsx:157
+msgctxt "options:history"
+msgid "Download records"
+msgstr "歷史記錄"
+
+#: src/pages/components/History.tsx:360
+#: src/pages/components/History.tsx:365
 msgctxt "options:history"
 msgid "Export"
 msgstr "匯出"
 
-#: src/pages/components/History.tsx:695
+#: src/pages/components/History.tsx:714
 msgctxt "options:history"
 msgid "Failed to export file."
 msgstr "匯出失敗。"
 
-#: src/pages/components/History.tsx:558
+#: src/pages/components/History.tsx:577
 msgctxt "options:history"
 msgid "Failed to import file."
 msgstr "匯入失敗。"
 
-#: src/pages/components/History.tsx:351
-#: src/pages/components/History.tsx:356
+#: src/pages/components/History.tsx:352
+#: src/pages/components/History.tsx:357
 msgctxt "options:history"
 msgid "Import"
 msgstr "匯入"
 
-#: src/pages/components/History.tsx:555
+#: src/pages/components/History.tsx:574
 msgctxt "options:history"
 msgid "Invalid format."
 msgstr "不正確的格式。"
 
-#: src/pages/components/History.tsx:317
+#: src/pages/components/History.tsx:318
 msgctxt "options:history"
 msgid "Next page"
 msgstr "下一頁"
 
-#: src/pages/components/History.tsx:307
+#: src/pages/components/History.tsx:308
 msgctxt "options:history"
 msgid "Previous page"
 msgstr "上一頁"
 
-#: src/pages/components/History.tsx:333
+#: src/pages/components/History.tsx:334
 msgctxt "options:history"
 msgid "Refresh"
 msgstr "更新"
 
-#: src/pages/components/History.tsx:563
+#: src/pages/components/History.tsx:582
 msgctxt "options:history"
 msgid "The history file has been imported successfully."
 msgstr "歷史紀錄匯入成功。"
 
-#: src/pages/components/History.tsx:412
+#: src/pages/components/History.tsx:390
+msgctxt "options:history:input:placeholder"
+msgid "Account ID"
+msgstr "帳號 ID"
+
+#: src/pages/components/History.tsx:421
 msgctxt "options:history:input:placeholder"
 msgid "Username"
 msgstr "使用者名稱"
 
-#: src/pages/components/History.tsx:158
+#: src/pages/components/History.tsx:159
 msgctxt "options:history:mediaType"
 msgid "Image"
 msgstr "圖片"
 
-#: src/pages/components/History.tsx:164
-#: src/pages/components/History.tsx:167
+#: src/pages/components/History.tsx:165
+#: src/pages/components/History.tsx:168
 msgctxt "options:history:mediaType"
 msgid "Mixed"
 msgstr "混合"
 
-#: src/pages/components/History.tsx:161
+#: src/pages/components/History.tsx:162
 msgctxt "options:history:mediaType"
 msgid "Video"
 msgstr "影片"
 
-#: src/pages/components/History.tsx:427
+#: src/pages/components/History.tsx:446
 msgctxt "options:history:mediaType:option"
 msgid "All"
 msgstr "全種類"
 
-#: src/pages/components/History.tsx:430
+#: src/pages/components/History.tsx:449
 msgctxt "options:history:mediaType:option"
 msgid "Image"
 msgstr "圖片"
 
-#: src/pages/components/History.tsx:436
+#: src/pages/components/History.tsx:455
 msgctxt "options:history:mediaType:option"
 msgid "Mixed"
 msgstr "混合"
 
-#: src/pages/components/History.tsx:433
+#: src/pages/components/History.tsx:452
 msgctxt "options:history:mediaType:option"
 msgid "Video"
 msgstr "影片"
 
-#: src/pages/components/History.tsx:419
+#: src/pages/components/History.tsx:438
 msgctxt "options:history:select"
 msgid "Select media type"
 msgstr "選擇媒體類型"
 
-#: src/pages/components/History.tsx:231
+#: src/pages/components/History.tsx:232
 msgctxt "options:history:table:head"
 msgid "actions"
 msgstr "動作"
 
-#: src/pages/components/History.tsx:230
+#: src/pages/components/History.tsx:231
 msgctxt "options:history:table:head"
 msgid "download time"
 msgstr "下載時間"
 
-#: src/pages/components/History.tsx:229
+#: src/pages/components/History.tsx:230
 msgctxt "options:history:table:head"
 msgid "post time"
 msgstr "貼文時間"
 
-#: src/pages/components/History.tsx:226
+#: src/pages/components/History.tsx:227
 msgctxt "options:history:table:head"
 msgid "thumbnail"
 msgstr "縮圖"
 
-#: src/pages/components/History.tsx:228
+#: src/pages/components/History.tsx:229
 msgctxt "options:history:table:head"
 msgid "type"
 msgstr "類型"
 
-#: src/pages/components/History.tsx:227
+#: src/pages/components/History.tsx:228
 msgctxt "options:history:table:head"
 msgid "user"
 msgstr "用戶"
@@ -601,37 +780,37 @@ msgctxt "options:integrations"
 msgid "Transfer the download to Aria2 via {{aria2-extension}}."
 msgstr "透過 {{aria2-extension}} 傳送下載任務到 Aria2。"
 
-#: src/pages/app/Options.tsx:161
+#: src/pages/app/Options.tsx:194
 #: src/pages/components/SideMenu.tsx:86
 msgctxt "options:sideMenu"
 msgid "About"
 msgstr "關於"
 
-#: src/pages/app/Options.tsx:173
+#: src/pages/app/Options.tsx:206
 #: src/pages/components/SideMenu.tsx:80
 msgctxt "options:sideMenu"
 msgid "Diagnostics"
 msgstr "系統檢測"
 
-#: src/pages/app/Options.tsx:119
+#: src/pages/app/Options.tsx:125
 #: src/pages/components/SideMenu.tsx:62
 msgctxt "options:sideMenu"
 msgid "Features"
 msgstr "功能"
 
-#: src/pages/app/Options.tsx:108
+#: src/pages/app/Options.tsx:114
 #: src/pages/components/SideMenu.tsx:56
 msgctxt "options:sideMenu"
 msgid "General"
 msgstr "通用"
 
-#: src/pages/app/Options.tsx:139
+#: src/pages/app/Options.tsx:145
 #: src/pages/components/SideMenu.tsx:74
 msgctxt "options:sideMenu"
 msgid "History"
 msgstr "下載歷史"
 
-#: src/pages/app/Options.tsx:127
+#: src/pages/app/Options.tsx:133
 #: src/pages/components/SideMenu.tsx:68
 msgctxt "options:sideMenu"
 msgid "Integrations"
@@ -666,132 +845,3 @@ msgstr "回報錯誤"
 msgctxt "popup"
 msgid "Video thumbnail"
 msgstr "下載影片縮圖"
-
-#: src/pages/app/DownloadTasks.tsx:401
-msgctxt "downloadTasks"
-msgid "{{completed}} of {{total}} files complete"
-msgstr "已完成 {{completed}} / {{total}} 個檔案"
-
-#: src/pages/app/DownloadTasks.tsx:407
-msgctxt "downloadTasks"
-msgid "{{count}} posts could not be prepared"
-msgstr "有 {{count}} 則貼文準備失敗"
-
-#: src/pages/app/DownloadTasks.tsx:171
-msgctxt "downloadTasks"
-msgid "{{count}} selected"
-msgstr "已選取 {{count}} 則"
-
-#: src/pages/app/DownloadTasks.tsx:442
-msgctxt "downloadTasks"
-msgid "Complete"
-msgstr "已完成"
-
-#: src/pages/app/DownloadTasks.tsx:356
-msgctxt "downloadTasks"
-msgid "Download batch"
-msgstr "批次下載"
-
-#: src/pages/app/DownloadTasks.tsx:50
-#: src/pages/app/Popup.tsx:257
-msgctxt "downloadTasks"
-msgid "Download browsed posts"
-msgstr "批次下載本頁"
-
-#: src/pages/app/DownloadTasks.tsx:51
-#: src/pages/app/DownloadTasks.tsx:55
-#: src/pages/app/Popup.tsx:264
-msgctxt "downloadTasks"
-msgid "Download tasks"
-msgstr "下載任務"
-
-#: src/pages/app/DownloadTasks.tsx:440
-msgctxt "downloadTasks"
-msgid "Downloading"
-msgstr "下載中"
-
-#: src/pages/app/DownloadTasks.tsx:443
-msgctxt "downloadTasks"
-msgid "Failed"
-msgstr "失敗"
-
-#: src/pages/app/DownloadTasks.tsx:237
-msgctxt "downloadTasks"
-msgid "Has download history"
-msgstr "有下載記錄"
-
-#: src/pages/app/DownloadTasks.tsx:498
-msgctxt "downloadTasks"
-msgid "Loading download tasks"
-msgstr "正在載入下載任務"
-
-#: src/pages/app/DownloadTasks.tsx:306
-msgctxt "downloadTasks"
-msgid "No download tasks yet."
-msgstr "尚無下載任務。"
-
-#: src/pages/app/DownloadTasks.tsx:141
-msgctxt "downloadTasks"
-msgid "No media posts have been loaded on this page yet."
-msgstr "本頁尚未載入可下載的媒體貼文。"
-
-#: src/pages/app/DownloadTasks.tsx:132
-msgctxt "downloadTasks"
-msgid "Open an X timeline, search, bookmarks, or a profile to collect media posts."
-msgstr "開啟 X 的首頁、搜尋結果、書籤或個人檔案以收集媒體貼文。"
-
-#: src/pages/app/DownloadTasks.tsx:372
-msgctxt "downloadTasks"
-msgid "Pause"
-msgstr "暫停"
-
-#: src/pages/app/DownloadTasks.tsx:365
-#: src/pages/app/DownloadTasks.tsx:441
-msgctxt "downloadTasks"
-msgid "Paused"
-msgstr "已暫停"
-
-#: src/pages/app/DownloadTasks.tsx:179
-msgctxt "downloadTasks"
-msgid "Preparing files"
-msgstr "正在準備檔案"
-
-#: src/pages/app/DownloadTasks.tsx:438
-msgctxt "downloadTasks"
-msgid "Queued"
-msgstr "排隊中"
-
-#: src/pages/app/DownloadTasks.tsx:381
-msgctxt "downloadTasks"
-msgid "Resume"
-msgstr "繼續"
-
-#: src/pages/app/DownloadTasks.tsx:391
-msgctxt "downloadTasks"
-msgid "Retry failed files"
-msgstr "重試失敗的檔案"
-
-#: src/pages/app/DownloadTasks.tsx:167
-msgctxt "downloadTasks"
-msgid "Select all posts"
-msgstr "選取所有貼文"
-
-#: src/pages/app/DownloadTasks.tsx:444
-msgctxt "downloadTasks"
-msgid "Sent to Aria2"
-msgstr "已交給 Aria2"
-
-#: src/pages/app/DownloadTasks.tsx:182
-msgctxt "downloadTasks"
-msgid "Start download"
-msgstr "開始下載"
-
-#: src/pages/app/DownloadTasks.tsx:439
-msgctxt "downloadTasks"
-msgid "Submitting"
-msgstr "正在提交"
-
-#: src/pages/app/DownloadTasks.tsx:296
-msgctxt "downloadTasks"
-msgid "The batch is saved. You can close the X tab."
-msgstr "批次已加入佇列，可以關閉 X 分頁。"

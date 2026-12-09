@@ -4,7 +4,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import makeHarvester from '../core'
-import { articleHasMedia } from '../utils/article'
+import { articleHasMedia, tweetPostSelector } from '../utils/article'
 import { isInTweetStatus, isStreamLoaded } from '../utils/checker'
 import { revealNsfw } from '../utils/helper'
 import observeElement from './observer'
@@ -24,6 +24,29 @@ export default class TwitterMediaObserver implements IHarvestObserver {
   constructor(readonly autoRevealNsfw = false) {}
 
   observeRoot() {
+    if (!$(Query.Root)) {
+      this.initialize()
+      let frame = 0
+      observeElement(
+        'X page',
+        document.body,
+        () => {
+          if (frame) return
+          frame = requestAnimationFrame(() => {
+            frame = 0
+            this.initialize()
+          })
+        },
+        {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['data-href', 'href', 'src'],
+        }
+      )
+      return
+    }
+
     const options: MutationObserverInit = {
       childList: true,
       subtree: true,
@@ -46,7 +69,7 @@ export default class TwitterMediaObserver implements IHarvestObserver {
     const modal = $(Query.Modal)
     if (modal && isInTweetStatus()) makeHarvester(modal)
 
-    const articles = $$('article')
+    const articles = $$(tweetPostSelector)
     for (const article of articles) {
       if (this.autoRevealNsfw) revealNsfw(article)
       if (articleHasMedia(article)) makeHarvester(article)

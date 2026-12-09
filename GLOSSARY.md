@@ -18,4 +18,4 @@ One media file submitted or queued for download by Media Harvest. A task can hav
 
 **Download history entry**
 
-A post-level record created when Media Harvest begins preparing its files for download. The individual files may still be pending or may have failed.
+A post-level record created after the browser confirms that all required media files for the post have finished downloading.

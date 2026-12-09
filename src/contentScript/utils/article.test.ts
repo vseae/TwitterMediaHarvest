@@ -23,6 +23,21 @@ import sysPath from 'path'
 
 const setPath = (path: string) => history.replaceState(null, '', path)
 
+it('identifies the video on a new X detail page without a timestamp link', () => {
+  const article = document.createElement('article')
+  article.innerHTML = `
+    <div data-ujs-media-wrapper><video></video></div>
+    <a href="/alice/status/10/analytics">Views</a>
+    <div role="group"><button class="x-engagement-button">Reply</button></div>
+  `
+  const result = parseTweetInfo(article)
+
+  expect(articleHasMedia(article)).toBe(true)
+  expect(result).toEqual(
+    E.right(new TweetInfo({ screenName: 'alice', tweetId: '10' }))
+  )
+})
+
 describe.each([
   {
     context: 'timeline',

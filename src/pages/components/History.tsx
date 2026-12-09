@@ -30,6 +30,7 @@ import { SearchDownloadHistoryUseCase } from '../../applicationUseCases/searchDo
 import {
   Box,
   Button,
+  Flex,
   HStack,
   Icon,
   IconButton,
@@ -375,14 +376,18 @@ export interface SearchFormComponent {
   reset: HTMLFormElement['reset']
   value: {
     username?: string
+    userId?: string
     mediaType?: MediaTypeSelectToken
   }
 }
 
 export const SearchForm = ({ ref, ...props }: SearchFormProps) => {
   const usernameInputRef = useRef<HTMLInputElement>(null)
+  const userIdInputRef = useRef<HTMLInputElement>(null)
   const mediaTypeSelectRef = useRef<HTMLSelectElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
+  const scheduleUpdate = useMemo(() => lazyHandler(500), [])
+  const userIdLabel = i18n('Account ID', 'options:history:input:placeholder')
 
   useImperativeHandle<SearchFormComponent, SearchFormComponent>(ref, () => ({
     reset() {
@@ -391,6 +396,7 @@ export const SearchForm = ({ ref, ...props }: SearchFormProps) => {
     get value() {
       return {
         username: usernameInputRef.current?.value,
+        userId: userIdInputRef.current?.value,
         mediaType: mediaTypeSelectRef.current?.value as
           | MediaTypeSelectToken
           | undefined,
@@ -399,9 +405,12 @@ export const SearchForm = ({ ref, ...props }: SearchFormProps) => {
   }))
 
   return (
-    <form
+    <Flex
+      as="form"
       ref={formRef}
-      style={{ display: 'flex', flex: 1, gap: '0.5rem' }}
+      flex="1"
+      wrap="wrap"
+      gap={2}
       onSubmit={e => e.preventDefault()}
       data-testid="search-form"
     >
@@ -410,9 +419,19 @@ export const SearchForm = ({ ref, ...props }: SearchFormProps) => {
         type="search"
         name="username"
         placeholder={i18n('Username', 'options:history:input:placeholder')}
-        onInput={lazyHandler(500)(props.update)}
-        flexShrink={1}
+        onInput={scheduleUpdate(props.update)}
+        flex="1 1 12ch"
         data-testid="username-input"
+      />
+      <Input
+        ref={userIdInputRef}
+        type="search"
+        name="userId"
+        inputMode="numeric"
+        aria-label={userIdLabel}
+        placeholder={userIdLabel}
+        onInput={scheduleUpdate(props.update)}
+        flex="1 1 12ch"
       />
       <Select
         ref={mediaTypeSelectRef}
@@ -420,7 +439,7 @@ export const SearchForm = ({ ref, ...props }: SearchFormProps) => {
         name="mediaType"
         onChange={() => props.update()}
         defaultValue={MediaTypeSelectToken.ALL}
-        flexShrink={4}
+        flex="1 1 10ch"
         data-testid="mediaType-select"
       >
         <option value={MediaTypeSelectToken.ALL}>
@@ -436,7 +455,7 @@ export const SearchForm = ({ ref, ...props }: SearchFormProps) => {
           {i18n('Mixed', 'options:history:mediaType:option')}
         </option>
       </Select>
-    </form>
+    </Flex>
   )
 }
 
@@ -709,12 +728,12 @@ const HistoryTable = ({
   }
 
   const search = () => {
+    const form = searchFormRef.current?.value
     downloadHistory.handler.search({
       filter: {
-        mediaType: mediaTypeSelectTokenToMediaType(
-          searchFormRef.current?.value.mediaType
-        ),
-        userName: searchFormRef.current?.value.username?.trim() || '*',
+        mediaType: mediaTypeSelectTokenToMediaType(form?.mediaType),
+        userName: form?.username?.trim() || '*',
+        userId: form?.userId?.trim() || undefined,
       },
       hashtags: [],
     })
@@ -740,7 +759,7 @@ const HistoryTable = ({
           />
         </Stack>
       )}
-      <HStack>
+      <Flex wrap="wrap" gap={2}>
         <SearchForm update={updateResult} ref={searchFormRef} />
         <HStack>
           <PageNavigator
@@ -751,7 +770,7 @@ const HistoryTable = ({
           />
           <ActionBar refresh={refresh} />
         </HStack>
-      </HStack>
+      </Flex>
       <TableContainer
         ref={tableRef}
         maxH={'65vh'}

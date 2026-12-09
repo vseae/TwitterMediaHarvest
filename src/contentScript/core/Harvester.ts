@@ -73,8 +73,24 @@ const makeButton = (mode: TweetMode) => (article: HTMLElement) =>
     E.map(ctx => ctx.fullButton)
   )
 
-export const makeHarvestButton = (article: HTMLElement) =>
-  pipe(
+export const makeHarvestButton = (article: HTMLElement) => {
+  const modernActionBar = $('button.x-engagement-button', article)?.closest(
+    '[role="group"]'
+  )
+  if (modernActionBar) {
+    return () => {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'harvester modern'
+      button.dataset.testid = 'harvester-button'
+      button.setAttribute('aria-label', 'Media Harvest')
+      button.append(createElementFromHTML(downloadButtonSVG))
+      modernActionBar.append(makeButtonListener(button))
+      checkButtonStatus(button)
+      return E.right('ok')
+    }
+  }
+  return pipe(
     IOE.Do,
     IOE.bind('mode', () => pipe(article, selectArtcleMode, IOE.of)),
     IOE.bind('actionBar', () => pipe(article, getActionBar, IOE.fromEither)),
@@ -85,6 +101,7 @@ export const makeHarvestButton = (article: HTMLElement) =>
     IOE.tap(ctx => pipe(checkButtonStatus(ctx.button), IOE.of)),
     IOE.map(() => 'ok')
   )
+}
 
 const wrapButton = (mode: TweetMode) => (button: HTMLElement) =>
   pipe(

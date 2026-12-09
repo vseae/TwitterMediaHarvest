@@ -4,12 +4,16 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import type { BrowsedMediaPost } from '#libs/webExtMessage/messages/downloadTasks'
-import { articleHasMedia, parseTweetInfo } from './utils/article'
+import {
+  articleHasMedia,
+  parseTweetInfo,
+  tweetPostSelector,
+} from './utils/article'
 import * as E from 'fp-ts/Either'
 
 const getThumbnail = (element: ParentNode) =>
   element.querySelector<HTMLImageElement>(
-    'img[src^="https://pbs.twimg.com/media/"], img[src^="https://pbs.twimg.com/ext_tw_video_thumb/"]'
+    'img[src^="https://pbs.twimg.com/media/"], img[src^="https://pbs.twimg.com/"][src*="_video_thumb/"]'
   )?.src
 
 export const isBrowsedMediaPage = (url: URL) =>
@@ -33,7 +37,9 @@ export class BrowsedMediaPosts {
     }
     if (!root || !isBrowsedMediaPage(url)) return []
 
-    for (const article of root.querySelectorAll<HTMLElement>('article')) {
+    for (const article of root.querySelectorAll<HTMLElement>(
+      tweetPostSelector
+    )) {
       if (!articleHasMedia(article)) continue
       const info = parseTweetInfo(article)
       if (E.isRight(info)) {
@@ -52,7 +58,11 @@ export class BrowsedMediaPosts {
     if (/^\/\w+\/media\/?$/.test(url.pathname)) {
       for (const link of root.querySelectorAll('a[href*="/status/"]')) {
         const href = URL.parse(link.getAttribute('href') ?? '', url)
-        if (!href || href.origin !== url.origin || link.closest('article'))
+        if (
+          !href ||
+          href.origin !== url.origin ||
+          link.closest(tweetPostSelector)
+        )
           continue
         const match = /^\/(\w+)\/status\/(\d+)(\/(?:photo|video)\/\d+)?$/.exec(
           href.pathname

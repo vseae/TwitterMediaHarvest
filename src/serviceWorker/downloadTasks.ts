@@ -13,6 +13,7 @@ import { getEventPublisher } from '#infra/eventPublisher'
 import { Aria2DownloadMediaFile } from '#infra/useCases/aria2DownloadMediaFile'
 import { BrowserDownloadMediaFile } from '#infra/useCases/browserDownloadMediaFile'
 import { downloadIDB } from '#libs/idb/download/db'
+import { downloadHistoryRepo } from '#provider'
 import { ManageDownloadTasks } from '../applicationUseCases/manageDownloadTasks'
 import { alarms, downloads, storage } from 'webextension-polyfill'
 
@@ -89,6 +90,7 @@ const getDatabase = () =>
 export const downloadTasks = new ManageDownloadTasks(
   {
     list: async () => (await getDatabase()).getAll('tasks'),
+    get: async id => (await getDatabase()).get('tasks', id),
     save: async group => {
       await (await getDatabase()).put('tasks', group)
     },
@@ -99,7 +101,9 @@ export const downloadTasks = new ManageDownloadTasks(
     pause: id => downloads.pause(id),
     resume: id => downloads.resume(id),
   },
-  getDownloadSession
+  getDownloadSession,
+  undefined,
+  downloadHistoryRepo
 )
 
 export const downloadQueueAlarm = 'advance-download-queue'

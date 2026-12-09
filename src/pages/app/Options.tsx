@@ -26,12 +26,18 @@ import IntegrationOptions from '#pages/components/IntegrationOptions'
 import SideMenu from '#pages/components/SideMenu'
 import { Path } from '#pages/routes'
 import { DownloadSettings, FeatureSettings } from '#schema'
+import { DownloadTasks } from './DownloadTasks'
 import {
   Container,
   ContainerProps,
   HStack,
   Heading,
   Stack,
+  Tab,
+  TabList,
+  TabPanel,
+  TabPanels,
+  Tabs,
 } from '@chakra-ui/react'
 import type { JSX } from 'react'
 import React from 'react'
@@ -133,21 +139,48 @@ const App = ({
               }
             />
             <Route
-              path="/history"
+              path={Path.History}
               element={
                 <Content
                   title={i18n('History', 'options:sideMenu')}
                   maxW={'150ch'}
                 >
-                  <HistoryTable
-                    searchDownloadHistory={searchDownloadHistory}
-                    searchTweetIdsByHashtags={searchTweetIdsByHashtags}
-                    portableDownloadHistoryRepo={portableDownloadHistoryRepo}
-                    downloadHistoryRepo={downloadHistoryRepo}
-                    browserDownload={browserDownload}
-                    downloadRepo={downloadRepo}
-                    checkDownloadIsOwnBySelf={checkDownloadIsOwnBySelf}
-                  />
+                  <Tabs isLazy colorScheme="teal">
+                    <TabList flexWrap="wrap">
+                      <Tab flexShrink={0}>
+                        {i18n('Active downloads', 'downloadTasks')}
+                      </Tab>
+                      <Tab flexShrink={0}>
+                        {i18n('Completed downloads', 'downloadTasks')}
+                      </Tab>
+                      <Tab flexShrink={0}>
+                        {i18n('Download records', 'options:history')}
+                      </Tab>
+                    </TabList>
+                    <TabPanels>
+                      <TabPanel>
+                        <DownloadTasks />
+                      </TabPanel>
+                      <TabPanel>
+                        <DownloadTasks completed />
+                      </TabPanel>
+                      <TabPanel>
+                        <Stack>
+                          <HistoryTable
+                            searchDownloadHistory={searchDownloadHistory}
+                            searchTweetIdsByHashtags={searchTweetIdsByHashtags}
+                            portableDownloadHistoryRepo={
+                              portableDownloadHistoryRepo
+                            }
+                            downloadHistoryRepo={downloadHistoryRepo}
+                            browserDownload={browserDownload}
+                            downloadRepo={downloadRepo}
+                            checkDownloadIsOwnBySelf={checkDownloadIsOwnBySelf}
+                          />
+                        </Stack>
+                      </TabPanel>
+                    </TabPanels>
+                  </Tabs>
                 </Content>
               }
             />

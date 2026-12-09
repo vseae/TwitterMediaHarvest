@@ -16,7 +16,7 @@ import {
   tweetResponseCache,
 } from '#provider'
 import type { InfraProvider } from '../applicationUseCases/downloadTweetMedia'
-import { downloadTasks } from './downloadTasks'
+import { downloadTasks, wakeDownloadQueue } from './downloadTasks'
 import captureResponseHandler from './messageHandlers/captureResponse'
 import checkDownloadHistoryHandler from './messageHandlers/checkDownloadHistory'
 import downloadMessageHandler from './messageHandlers/downloadMediaHandler'
@@ -38,7 +38,10 @@ const downloadInfra: InfraProvider = {
   },
   tweetCacheRepo: tweetResponseCache,
   solutionProvider: createNativeFetchTweetSolution,
-  recordSingle: files => downloadTasks.recordSingle(files),
+  recordSingle: async files => {
+    await downloadTasks.recordSingle(files)
+    wakeDownloadQueue()
+  },
 }
 
 export const initMessageRouter = (router: MessageRouter): MessageRouter =>
@@ -50,7 +53,11 @@ export const initMessageRouter = (router: MessageRouter): MessageRouter =>
     )
     .route(
       WebExtAction.CheckDownloadHistory,
-      checkDownloadHistoryHandler({ downloadHistoryRepo })
+      checkDownloadHistoryHandler({
+        downloadHistoryRepo,
+        hasCompletedDownload: async id =>
+          (await downloadTasks.completedPostIds([id])).has(id),
+      })
     )
     .route(
       WebExtAction.CaptureResponse,

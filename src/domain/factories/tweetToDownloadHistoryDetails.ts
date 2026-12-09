@@ -3,16 +3,13 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import {
-  DownloadHistory,
-  DownloadHistoryId,
-} from '#domain/entities/downloadHistory'
+import type { DownloadHistoryDetails } from '#domain/entities/downloadHistory'
 import type { Tweet } from '#domain/valueObjects/tweet'
 import type { Factory } from './base'
 
-export const tweetToDownloadHistory: Factory<
+export const tweetToDownloadHistoryDetails: Factory<
   Tweet,
-  DownloadHistory
+  DownloadHistoryDetails
 > = tweet => {
   const thumbnail = tweet.images
     // Use first image as history thumbnail
@@ -25,13 +22,16 @@ export const tweetToDownloadHistory: Factory<
     createdAt: props.createdAt,
   }))
 
-  const downloadHistoryId = new DownloadHistoryId(id)
-  return new DownloadHistory(downloadHistoryId, {
+  return {
+    tweetId: id,
     mediaType: tweet.mediaType,
-    downloadTime: new Date(),
     hashtags: hashtags,
     tweetTime: createdAt,
     thumbnail: thumbnail,
-    tweetUser: tweet.user,
-  })
+    tweetUser: tweet.user.mapBy(({ userId, displayName, screenName }) => ({
+      userId,
+      displayName,
+      screenName,
+    })),
+  }
 }

@@ -3,8 +3,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { DownloadHistory } from '#domain/entities/downloadHistory'
+import type { IDownloadHistoryRepository } from '#domain/repositories/downloadHistory'
 import type {
+  DownloadPost,
   DownloadPreparationFailure,
+  DownloadPreparationProgress,
   DownloadTask,
   DownloadTaskControl,
   DownloadTaskGroup,
@@ -15,6 +19,7 @@ import type {
 
 type TaskStore = {
   list(): Promise<DownloadTaskGroup[]>
+  get(id: string): Promise<DownloadTaskGroup | undefined>
   save(group: DownloadTaskGroup): Promise<void>
 }
 
@@ -25,30 +30,89 @@ type BrowserTransfer = {
   resume(id: number): Promise<void>
 }
 
+type BatchPreparation = { id?: string; total: number; posts?: DownloadPost[] }
+
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : String(error)
 
 export class ManageDownloadTasks {
   private pending: Promise<unknown> = Promise.resolve()
+  private readonly preparing = new Set<string>()
 
   constructor(
     private readonly store: TaskStore,
     private readonly transfer: BrowserTransfer,
     private readonly getSession: () => Promise<string>,
-    private readonly parallelDownloads = 3
+    private readonly parallelDownloads = 1,
+    private readonly history?: Pick<IDownloadHistoryRepository, 'save'>
   ) {}
 
   enqueue(
     targets: DownloadTaskTarget[],
-    preparationFailures: DownloadPreparationFailure[]
+    preparationFailures: DownloadPreparationFailure[],
+    preparation?: BatchPreparation
   ): Promise<string> {
     return this.serialize(async () =>
       this.saveGroup(
         'batch',
         targets.map(target => ({ ...target, state: 'queued' })),
-        preparationFailures
+        preparationFailures,
+        preparation
       )
     )
+  }
+
+  appendPreparedPost(
+    id: string,
+    result: DownloadTaskTarget[] | DownloadPreparationFailure
+  ) {
+    return this.serialize(async () => {
+      const group = await this.store.get(id)
+      if (!group?.preparation)
+        throw new Error('Download batch preparation is missing.')
+      const { pendingPosts } = group.preparation
+      if (pendingPosts) {
+        const post = Array.isArray(result) ? result[0]?.post : result.post
+        const index = pendingPosts.findIndex(
+          item => item.tweetId === post?.tweetId
+        )
+        if (index === -1) return
+        pendingPosts.splice(index, 1)
+      }
+      if (Array.isArray(result)) {
+        group.files.push(
+          ...result.map(target => ({
+            ...target,
+            id: crypto.randomUUID(),
+            state: 'queued' as const,
+          }))
+        )
+      } else {
+        group.preparationFailures.push(result)
+      }
+      group.preparation.processed++
+      await this.store.save(group)
+    })
+  }
+
+  async preparationProgress(
+    id: string
+  ): Promise<DownloadPreparationProgress | undefined> {
+    return this.progressOf(id, (await this.store.get(id))?.preparation)
+  }
+
+  beginLookup(id: string): Promise<DownloadPost[]> {
+    return this.serialize(async () => {
+      const preparation = (await this.store.get(id))?.preparation
+      if (!preparation?.pendingPosts?.length || this.preparing.has(id))
+        return []
+      this.preparing.add(id)
+      return preparation.pendingPosts
+    })
+  }
+
+  finishPreparation(id: string) {
+    this.preparing.delete(id)
   }
 
   recordSingle(
@@ -57,17 +121,35 @@ export class ManageDownloadTasks {
     return this.serialize(() => this.saveGroup('single', files, []))
   }
 
+  async completedPostIds(postIds: string[]): Promise<Set<string>> {
+    const requested = new Set(postIds)
+    const completed = new Set<string>()
+    const groups = (await this.store.list()).sort(
+      (a, b) => a.createdAt - b.createdAt
+    )
+    for (const group of groups) {
+      for (const [id, isComplete] of postCompletion(group)) {
+        if (!requested.has(id)) continue
+        if (isComplete) completed.add(id)
+        else completed.delete(id)
+      }
+    }
+    return completed
+  }
+
   list(): Promise<DownloadTaskGroupView[]> {
     return this.serialize(async () => {
       const session = await this.getSession()
       const groups = await this.readGroups()
-      return groups.reverse().map(({ runSession, ...group }) => ({
+      return groups.reverse().map(({ runSession, preparation, ...group }) => ({
         ...group,
+        preparation: this.progressOf(group.id, preparation),
         paused:
           runSession !== session &&
-          group.files.some(
-            file => file.state === 'queued' && file.retrySession !== session
-          ),
+          (this.preparing.has(group.id) ||
+            group.files.some(
+              file => file.state === 'queued' && file.retrySession !== session
+            )),
       }))
     })
   }
@@ -82,10 +164,21 @@ export class ManageDownloadTasks {
       if (action === 'resume') group.runSession = session
       const errors: string[] = []
       for (const file of group.files) {
-        if (action === 'pause') file.retrySession = undefined
+        if (action === 'pause') {
+          file.retrySession = undefined
+          file.resumeSession = undefined
+        }
         if (action === 'retry' && file.state === 'failed') {
           this.queueRetry(file, session)
         } else if (file.downloadId !== undefined) {
+          if (action === 'resume') {
+            if (
+              file.canResume &&
+              (file.state === 'paused' || file.state === 'failed')
+            )
+              file.resumeSession = session
+            continue
+          }
           const error = await this.controlTransfer(
             file,
             file.downloadId,
@@ -129,12 +222,21 @@ export class ManageDownloadTasks {
       for (const group of groups) {
         for (const file of group.files) {
           if (active >= this.parallelDownloads)
-            return this.hasQueuedWork(groups, session)
-          if (
-            file.state !== 'queued' ||
-            (group.runSession !== session && file.retrySession !== session)
-          )
+            return this.hasPendingWork(groups, session)
+          const action = this.pendingTransfer(group, file, session)
+          if (!action) continue
+          if (action === 'resume' && file.downloadId !== undefined) {
+            file.resumeSession = undefined
+            const error = await this.controlTransfer(
+              file,
+              file.downloadId,
+              'resume'
+            )
+            if (error) file.error = error
+            await this.store.save(group)
+            if (file.state === 'downloading') active++
             continue
+          }
 
           file.state = 'submitting'
           file.retrySession = undefined
@@ -150,23 +252,41 @@ export class ManageDownloadTasks {
           if (transfer.state === 'downloading') active++
         }
       }
-      return this.hasQueuedWork(groups, session)
+      return this.hasPendingWork(groups, session)
     })
   }
 
-  private hasQueuedWork(groups: DownloadTaskGroup[], session: string) {
-    return groups.some(group =>
-      group.files.some(
-        file =>
-          file.state === 'queued' &&
-          (group.runSession === session || file.retrySession === session)
-      )
+  private hasPendingWork(groups: DownloadTaskGroup[], session: string) {
+    return groups.some(
+      group =>
+        group.files.some(file => this.pendingTransfer(group, file, session)) ||
+        this.completedHistoryFiles(group).length > 0
     )
+  }
+
+  private pendingTransfer(
+    group: DownloadTaskGroup,
+    file: DownloadTask,
+    session: string
+  ) {
+    if (
+      file.resumeSession === session &&
+      file.downloadId !== undefined &&
+      file.canResume &&
+      (file.state === 'paused' || file.state === 'failed')
+    )
+      return 'resume'
+    if (
+      file.state === 'queued' &&
+      (group.runSession === session || file.retrySession === session)
+    )
+      return 'start'
   }
 
   private queueRetry(file: DownloadTask, session: string) {
     file.state = 'queued'
     file.retrySession = session
+    file.resumeSession = undefined
     if (file.downloadId !== undefined) {
       ;(file.previousDownloadIds ??= []).push(file.downloadId)
     }
@@ -186,9 +306,12 @@ export class ManageDownloadTasks {
   private async saveGroup(
     kind: DownloadTaskGroup['kind'],
     files: (DownloadTaskTarget & DownloadTransfer)[],
-    preparationFailures: DownloadPreparationFailure[]
+    preparationFailures: DownloadPreparationFailure[],
+    preparation?: BatchPreparation
   ) {
-    const id = crypto.randomUUID()
+    const id = preparation?.id ?? crypto.randomUUID()
+    if (preparation?.id && (await this.store.get(id)))
+      throw new Error('This download batch already exists.')
     await this.store.save({
       id,
       kind,
@@ -196,8 +319,34 @@ export class ManageDownloadTasks {
       runSession: await this.getSession(),
       files: files.map(file => ({ ...file, id: crypto.randomUUID() })),
       preparationFailures,
+      preparation: preparation && {
+        processed: 0,
+        total: preparation.total,
+        pendingPosts: preparation.posts,
+      },
     })
+    if (preparation) this.preparing.add(id)
     return id
+  }
+
+  private progressOf(
+    id: string,
+    preparation: DownloadTaskGroup['preparation']
+  ): DownloadPreparationProgress | undefined {
+    if (!preparation) return
+    const running = this.preparing.has(id)
+    return {
+      processed: preparation.processed,
+      total: preparation.total,
+      interrupted:
+        !preparation.pendingPosts &&
+        preparation.processed < preparation.total &&
+        !running,
+      ...(preparation.pendingPosts && {
+        pendingLookup: preparation.pendingPosts.length,
+        running,
+      }),
+    }
   }
 
   private async readGroups() {
@@ -224,9 +373,38 @@ export class ManageDownloadTasks {
           Object.assign(file, transfer)
         }
       }
-      if (changed) await this.store.save(group)
+      const recorded = await this.recordCompletedHistory(group)
+      if (changed || recorded) await this.store.save(group)
     }
     return groups
+  }
+
+  private completedHistoryFiles(group: DownloadTaskGroup) {
+    if (!this.history || !group.files.some(file => file.historyOnCompletion))
+      return []
+    const complete = postCompletion(group)
+    return group.files.filter(
+      file => file.historyOnCompletion && complete.get(file.post.tweetId)
+    )
+  }
+
+  private async recordCompletedHistory(group: DownloadTaskGroup) {
+    let recorded = false
+    for (const file of this.completedHistoryFiles(group)) {
+      if (!file.historyOnCompletion || !this.history) continue
+      try {
+        const error = await this.history.save(
+          DownloadHistory.fromCompletedPost(file.historyOnCompletion)
+        )
+        if (error) throw error
+        delete file.historyOnCompletion
+        recorded = true
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error('Could not save completed download history.', error)
+      }
+    }
+    return recorded
   }
 
   private async controlTransfer(
@@ -250,4 +428,22 @@ export class ManageDownloadTasks {
       if (file.state !== 'complete') return errorMessage(error)
     }
   }
+}
+
+function postCompletion(group: DownloadTaskGroup) {
+  const completed = new Map<string, boolean>()
+  for (const file of group.files) {
+    const id = file.post.tweetId
+    completed.set(
+      id,
+      completed.get(id) !== false &&
+        file.state === 'complete' &&
+        !file.hasUnavailableMedia
+    )
+  }
+  for (const { post } of group.preparationFailures)
+    completed.set(post.tweetId, false)
+  for (const post of group.preparation?.pendingPosts ?? [])
+    completed.set(post.tweetId, false)
+  return completed
 }

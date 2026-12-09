@@ -18,6 +18,7 @@ import {
   TweetDeckBetaKeyboardMonitor,
   TwitterKeyboardMonitor,
 } from './KeyboardMonitor'
+import { mountBatchDownloadPanel } from './batchDownloadPanel'
 import { BrowsedMediaPosts, isBrowsedMediaPage } from './browsedMediaPosts'
 import './main.sass'
 import TweetDeckBetaObserver from './observers/TweetDeckBetaObserver'
@@ -138,6 +139,7 @@ const detectResponseTypeByEndpoint = (path: string): ResponseType => {
   return ResponseType.Unknown
 }
 
+let refreshBatchMedia: (() => void) | undefined
 document.addEventListener('mh:media-response', async e => {
   await sendMessage(
     new CaptureResponseMessage({
@@ -145,19 +147,25 @@ document.addEventListener('mh:media-response', async e => {
       body: e.detail.body,
     })
   )
+  refreshBatchMedia?.()
 })
 
 let getBrowsedMedia: (() => BrowsedMediaSnapshot) | undefined
 if (isTwitter()) {
   const browsed = new BrowsedMediaPosts()
+  const batchPanel = mountBatchDownloadPanel()
+  refreshBatchMedia = batchPanel.refreshMedia
   const snapshot = () => {
     const url = new URL(location.href)
     url.hash = ''
     const posts = browsed.collect(
       url,
-      document.querySelector('[data-testid="primaryColumn"]')
+      document.querySelector('[data-testid="primaryColumn"]') ??
+        document.querySelector('main')
     )
-    return { page: url.href, supported: isBrowsedMediaPage(url), posts }
+    const result = { page: url.href, supported: isBrowsedMediaPage(url), posts }
+    batchPanel.update(result)
+    return result
   }
 
   let frame = 0
@@ -171,7 +179,7 @@ if (isTwitter()) {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['href', 'src'],
+    attributeFilter: ['data-href', 'href', 'src'],
   })
   window.addEventListener('popstate', snapshot)
   snapshot()

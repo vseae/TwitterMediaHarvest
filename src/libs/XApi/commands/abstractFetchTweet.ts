@@ -120,6 +120,9 @@ export abstract class FetchTweetCommand
       httpStatusCode: response.status,
       remainingQuota: quota,
       quotaResetTime: resetTime,
+      ...(response.status === 429 && {
+        retryAt: readRetryAfter(response.headers.get('Retry-After')),
+      }),
     }
   }
 
@@ -185,6 +188,15 @@ export abstract class FetchTweetCommand
       }
     }
   }
+}
+
+function readRetryAfter(value: string | null): number | undefined {
+  if (!value) return
+  const now = Date.now()
+  const retryAt = /^\d+$/.test(value)
+    ? now + Number(value) * 1000
+    : Date.parse(value)
+  if (Number.isFinite(retryAt) && retryAt >= now) return retryAt
 }
 
 const hasErrorProperty = (

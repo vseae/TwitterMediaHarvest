@@ -3,11 +3,10 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import type { DownloadHistory } from '#domain/entities/downloadHistory'
 import type { DomainEventPublisher } from '#domain/eventPublisher'
 import TweetApiFailed from '#domain/events/TweetApiFailed'
 import TweetParsingFailed from '#domain/events/TweetParsingFailed'
-import { tweetToDownloadHistory } from '#domain/factories/tweetToDownloadHistory'
+import { tweetToDownloadHistoryDetails } from '#domain/factories/tweetToDownloadHistoryDetails'
 import { tweetToAvailableTweetMediaFiles } from '#domain/factories/tweetToTweetMediaFiles'
 import { ICache } from '#domain/repositories/cache'
 import type { IDownloadHistoryRepository } from '#domain/repositories/downloadHistory'
@@ -42,12 +41,17 @@ import type { TweetMediaFile } from '#domain/valueObjects/tweetMediaFile'
 import { TweetWithContent } from '#domain/valueObjects/tweetWithContent'
 import { setDuration } from '#helpers/time'
 import type { DownloadSettings, FeatureSettings } from '#schema'
-import { isErrorResult, isSuccessResult, toSuccessResult } from '#utils/result'
+import { isErrorResult, isSuccessResult } from '#utils/result'
 import { metrics } from '@sentry/browser'
 
 type DownloadTweetMediaCommand = {
   tweetInfo: TweetInfo
   xTransactionIdProvider?: TransactionIdProvider
+  stopOnRateLimit?: boolean
+}
+
+type PrepareDownloadCommand = DownloadTweetMediaCommand & {
+  cacheOnly?: boolean
 }
 
 export type DownloaderBuilderMap = {
@@ -78,7 +82,7 @@ export class DownloadTweetMedia implements AsyncUseCase<
   async process(command: DownloadTweetMediaCommand): Promise<boolean> {
     const { tweetInfo } = command
     if (__METRICS__) metrics.count('usecase.downloadTweetMedia.invoked', 1)
-    const cached = await this.getCachedTweet(tweetInfo)
+    const cached = await this.getCachedTweet(tweetInfo.tweetId)
     if (cached) {
       if (__METRICS__) metrics.count('usecase.downloadTweetMedia.cacheHit', 1)
       return this.processDownload(tweetInfo, cached)
@@ -91,29 +95,38 @@ export class DownloadTweetMedia implements AsyncUseCase<
       : this.processDownload(tweetInfo, tweetResult.value)
   }
 
+  async hasCachedMedia(tweetId: string): Promise<boolean> {
+    const tweet = await this.getCachedTweet(tweetId)
+    return !!tweet && (await this.availableMediaFiles(tweet)).length > 0
+  }
+
   async prepare(
-    command: DownloadTweetMediaCommand
-  ): Promise<DownloadTaskTarget[]> {
+    command: PrepareDownloadCommand
+  ): Promise<DownloadTaskTarget[] | undefined> {
     const { tweetInfo } = command
-    const cached = await this.getCachedTweet(tweetInfo)
-    const result = cached
-      ? toSuccessResult(cached)
-      : await this.fetchTweet(command)
-    if (isErrorResult(result)) throw result.error
-    const targets = await this.createDownloadTargets(result.value)
+    let tweet = await this.getCachedTweet(tweetInfo.tweetId)
+    let targets = tweet ? await this.createDownloadTargets(tweet) : []
+    if (!tweet || targets.length === 0) {
+      if (command.cacheOnly) return
+      const result = await this.fetchTweet(command)
+      if (isErrorResult(result)) throw result.error
+      tweet = result.value
+      targets = await this.createDownloadTargets(tweet)
+    }
     if (targets.length === 0)
       throw new Error('No downloadable files were found.')
-    await this.saveDownloadHistory(tweetToDownloadHistory(result.value))
-    return targets.map(target => ({
+    return targets.map((target, index) => ({
       ...target.toJSON(),
       post: tweetInfo.toJSON(),
       saveAs: false,
+      ...(index === 0 ? this.historyForPost(tweet, tweetInfo) : {}),
     }))
   }
 
   private async fetchTweet({
     tweetInfo,
     xTransactionIdProvider,
+    stopOnRateLimit,
   }: DownloadTweetMediaCommand) {
     const solution = this.infra.solutionProvider()
     const solutionDuration = setDuration()
@@ -121,9 +134,11 @@ export class DownloadTweetMedia implements AsyncUseCase<
       ? await solution.process({
           tweetId: tweetInfo.tweetId,
           transactionIdProvider: xTransactionIdProvider,
+          stopOnRateLimit,
         })
       : await solution.process({
           tweetId: tweetInfo.tweetId,
+          stopOnRateLimit,
         })
 
     if (__METRICS__) {
@@ -145,10 +160,8 @@ export class DownloadTweetMedia implements AsyncUseCase<
     return tweetResult
   }
 
-  private async getCachedTweet(tweetInfo: TweetInfo) {
-    const { value: tweet } = await this.infra.tweetCacheRepo.get(
-      tweetInfo.tweetId
-    )
+  private async getCachedTweet(tweetId: string) {
+    const { value: tweet } = await this.infra.tweetCacheRepo.get(tweetId)
     if (!tweet) return undefined
 
     if (__DEV__)
@@ -159,8 +172,6 @@ export class DownloadTweetMedia implements AsyncUseCase<
   }
 
   private async processDownload(tweetInfo: TweetInfo, tweet: Tweet) {
-    await this.saveDownloadHistory(tweetToDownloadHistory(tweet))
-
     const { downloader, enableAria2, askWhereToSave } =
       await this.buildDownloader(tweetInfo)
     const targets = await this.createDownloadTargets(tweet)
@@ -169,22 +180,23 @@ export class DownloadTweetMedia implements AsyncUseCase<
       targets.map(target => downloader.process({ target }))
     )
     if (this.infra.recordSingle && targets.length) {
-      const files = results.flatMap(
-        (result, index): (DownloadTaskTarget & DownloadTransfer)[] => {
+      const files = results.map(
+        (result, index): DownloadTaskTarget & DownloadTransfer => {
           const attempt =
             result.status === 'fulfilled'
               ? result.value
               : { state: 'failed' as const, error: String(result.reason) }
-          if (!attempt) return []
-          return [
-            {
-              ...targets[index].toJSON(),
-              ...attempt,
-              post: tweetInfo.toJSON(),
-              saveAs: askWhereToSave,
-              backend: enableAria2 ? 'aria2' : undefined,
-            },
-          ]
+          return {
+            ...targets[index].toJSON(),
+            ...(attempt ?? {
+              state: 'failed',
+              error: 'The downloader did not confirm this file.',
+            }),
+            post: tweetInfo.toJSON(),
+            saveAs: askWhereToSave,
+            backend: enableAria2 ? 'aria2' : undefined,
+            ...(index === 0 ? this.historyForPost(tweet, tweetInfo) : {}),
+          }
         }
       )
       if (files.length) {
@@ -212,13 +224,19 @@ export class DownloadTweetMedia implements AsyncUseCase<
 
   private async createDownloadTargets(tweet: Tweet) {
     const filenameSetting = await this.infra.filenameSettingRepo.get()
+    return (await this.availableMediaFiles(tweet)).map(
+      tweetMediaFileToDownloadTargetWithFilenameSettting(filenameSetting)
+    )
+  }
+
+  private async availableMediaFiles(tweet: Tweet) {
     const { includeVideoThumbnail } = await this.infra.featureSettingsRepo.get()
     const thumbnaildShouldBeIncluded = (mediaFile: TweetMediaFile) =>
       includeVideoThumbnail || !mediaFile.isThumbnail
 
-    return tweetToAvailableTweetMediaFiles(tweet)
-      .filter(thumbnaildShouldBeIncluded)
-      .map(tweetMediaFileToDownloadTargetWithFilenameSettting(filenameSetting))
+    return tweetToAvailableTweetMediaFiles(tweet).filter(
+      thumbnaildShouldBeIncluded
+    )
   }
 
   private async failDownload(
@@ -256,17 +274,15 @@ export class DownloadTweetMedia implements AsyncUseCase<
     return false
   }
 
-  /**
-   * If error happens, it will not affect the download process.
-   * Although user may be curious why the history didn't record correctly,
-   * we should capture the error by logger or issue tracker(e.g. Sentry) and solve it implicitly in future patch.
-   */
-  private async saveDownloadHistory(downloadHistory: DownloadHistory) {
-    const saveHistoryError =
-      await this.infra.downloadHistoryRepo.save(downloadHistory)
-    if (saveHistoryError) {
-      // eslint-disable-next-line no-console
-      console.error(saveHistoryError)
+  private historyForPost(tweet: Tweet, source: TweetInfo) {
+    if (tweet.medias.some(media => !media.isThumbnail && !media.isAvailable)) {
+      return { hasUnavailableMedia: true }
+    }
+    return {
+      historyOnCompletion: {
+        ...tweetToDownloadHistoryDetails(tweet),
+        tweetId: source.tweetId,
+      },
     }
   }
 

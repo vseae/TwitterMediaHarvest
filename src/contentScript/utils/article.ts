@@ -13,6 +13,15 @@ import { flow, pipe } from 'fp-ts/lib/function'
 import { isEmpty, isString } from 'fp-ts/lib/string'
 import { $, $$, elementExists } from 'select-dom'
 
+const modernTimelinePost =
+  '[role="link"][data-navigation-stop][data-href*="/status/"]'
+export const tweetPostSelector = `article, ${modernTimelinePost}`
+
+const isModernPost = (post: HTMLElement) =>
+  post.matches(modernTimelinePost) ||
+  (post.matches('article:not([data-testid])') &&
+    elementExists('button.x-engagement-button', post))
+
 /**
  * <article role="article" data-focusable="true" tabindex="0" class="css-1dbjc4n r-18u37iz r-1ny4l3l r-1udh08x r-1yt7n81 r-ry3cjt">
  *
@@ -47,7 +56,7 @@ export const isArticleInStream = (article: HTMLElement) => {
  * @param {HTMLElement} article
  */
 export const isArticlePhotoMode = (article: HTMLElement) =>
-  article instanceof HTMLDivElement
+  article instanceof HTMLDivElement && !article.matches(modernTimelinePost)
 
 /**
  * @param {HTMLElement} article
@@ -129,7 +138,25 @@ export const findButton = (article: HTMLElement): HTMLElement | undefined =>
   $<HTMLElement>('.harvester', article)
 
 export const articleHasMedia = (article: HTMLElement) =>
-  article && (articleHasVideo(article) || aricleHasPhoto(article))
+  article &&
+  (isModernPost(article)
+    ? hasModernMedia(article)
+    : articleHasVideo(article) || aricleHasPhoto(article))
+
+function hasModernMedia(post: HTMLElement) {
+  return $$('[data-ujs-media-wrapper]', post).some(wrapper => {
+    const owner = wrapper.closest('[role="link"][data-href]')
+    if (
+      (owner && owner !== post && post.contains(owner)) ||
+      isBelongsToCard(wrapper)
+    )
+      return false
+    return elementExists(
+      'video, img[src^="https://pbs.twimg.com/media/"], img[src^="https://pbs.twimg.com/"][src*="_video_thumb/"]',
+      wrapper
+    )
+  })
+}
 
 export const isArticleCanBeAppend = (article: HTMLElement) =>
   !(
@@ -181,6 +208,14 @@ const featureRegEx = Object.freeze({
 })
 
 export const getLinksFromArticle = (article: HTMLElement): string[] => {
+  if (isModernPost(article)) {
+    const path =
+      article.getAttribute('data-href') ??
+      $('a[href$="/analytics"]', article)
+        ?.getAttribute('href')
+        ?.replace(/\/analytics$/, '')
+    if (path && /^\/\w+\/status\/\d+$/.test(path)) return [path]
+  }
   const anchorEles = isArticlePhotoMode(article)
     ? $$('[href*="analytics"]', article)
     : $$('[data-testid="User-Name"] [href]', article)

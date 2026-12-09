@@ -264,6 +264,7 @@ const useDownloadHistory = ({
       ),
       refresh: useCallback(
         options => {
+          setQuery(DEFAULT_QUERY)
           loadLatest({ itemPerPage, query: DEFAULT_QUERY }).then(() => {
             if (options) options.cbs.forEach(cb => cb())
           })

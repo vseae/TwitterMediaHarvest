@@ -17,7 +17,6 @@ import { V4Statistics } from '#schema'
 import { getFullVersion } from '#utils/runtime'
 import {
   Box,
-  Button,
   Center,
   ColorProps,
   Flex,
@@ -226,16 +225,6 @@ const Footer = () => {
 
 export type PopupProps = PopupFeatureBlockProps & StatsProps
 
-const openTaskPage = async (preview: boolean) => {
-  const params = new URLSearchParams({ tab: 'download-tasks' })
-  if (preview) {
-    const [activeTab] = await tabs.query({ active: true, currentWindow: true })
-    if (activeTab?.id !== undefined)
-      params.set('sourceTab', String(activeTab.id))
-  }
-  await tabs.create({ url: runtime.getURL(`index.html?${params}`) })
-}
-
 const Popup = (props: PopupProps) => {
   const baseFontSize = useLocaleVariables({
     fallback: '1.5rem',
@@ -248,22 +237,6 @@ const Popup = (props: PopupProps) => {
       <NavBar />
       <Stack spacing={4} height="375px" fontSize={baseFontSize} flexGrow={1}>
         <Stats usageStatisticsRepo={props.usageStatisticsRepo} />
-        <HStack px={4} justify="center">
-          <Button
-            size="sm"
-            colorScheme="teal"
-            onClick={() => void openTaskPage(true)}
-          >
-            {i18n('Download browsed posts', 'downloadTasks')}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => void openTaskPage(false)}
-          >
-            {i18n('Download tasks', 'downloadTasks')}
-          </Button>
-        </HStack>
         <PopupFeatureBlock featureSettingsRepo={props.featureSettingsRepo} />
         <VStack align={'center'} flex="1" spacing={3}>
           <ReactionsBlock />

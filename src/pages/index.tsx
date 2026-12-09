@@ -19,10 +19,10 @@ import {
   usageStatisticsRepo,
   warningSettingsRepo,
 } from '#provider'
-import { DownloadTasks } from './app/DownloadTasks'
 import Options from './app/Options'
 import Popup from './app/Popup'
 import './main.sass'
+import { Path } from './routes'
 import theme from './themes'
 import { ChakraProvider } from '@chakra-ui/react'
 import React from 'react'
@@ -41,6 +41,10 @@ const body = document.getElementsByTagName('body')[0]
 
 // Initial render: Render an element to the root.
 
+if (params.get('tab') === 'download-tasks') {
+  window.history.replaceState(null, '', `index.html#${Path.History}`)
+}
+
 switch (params.get('tab')) {
   case 'popup':
     root.render(
@@ -54,21 +58,6 @@ switch (params.get('tab')) {
       </React.StrictMode>
     )
     break
-
-  case 'download-tasks': {
-    body.removeAttribute('style')
-    const sourceTab = params.get('sourceTab')
-    const sourceTabId =
-      sourceTab && /^\d+$/.test(sourceTab) ? Number(sourceTab) : undefined
-    root.render(
-      <React.StrictMode>
-        <ChakraProvider theme={theme}>
-          <DownloadTasks sourceTabId={sourceTabId} />
-        </ChakraProvider>
-      </React.StrictMode>
-    )
-    break
-  }
 
   default:
     body.removeAttribute('style')

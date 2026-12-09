@@ -5,6 +5,7 @@
  */
 import type {
   DownloadPost,
+  DownloadPreparationProgress,
   DownloadTaskControl,
   DownloadTaskGroupView,
 } from '#domain/valueObjects/downloadTask'
@@ -23,21 +24,37 @@ export type BrowsedMediaSnapshot = {
 }
 
 export type DownloadTaskPreview = Omit<BrowsedMediaSnapshot, 'posts'> & {
-  posts: (BrowsedMediaPost & { hasHistory: boolean })[]
+  posts: (BrowsedMediaPost & { hasHistory: boolean; hasCachedMedia: boolean })[]
 }
+
+type BatchLookupResult = { pendingLookup?: number; retryAt?: number }
 
 type Commands = {
   preview: {
-    params: { tabId: number }
+    params: { tabId?: number }
     result: DownloadTaskPreview
   }
   start: {
-    params: { tabId: number; page: string; postIds: string[] }
-    result: { id: string }
+    params: {
+      tabId?: number
+      page: string
+      postIds: string[]
+      id?: string
+      lookup?: boolean
+    }
+    result: { id: string } & BatchLookupResult
+  }
+  lookup: {
+    params: { id: string }
+    result: BatchLookupResult
+  }
+  preparation: {
+    params: { id: string }
+    result: { progress?: DownloadPreparationProgress }
   }
   list: {
     params: Record<never, never>
-    result: { groups: DownloadTaskGroupView[] }
+    result: { groups: DownloadTaskGroupView[]; lookupRetryAt?: number }
   }
   control: {
     params: { id: string; action: DownloadTaskControl }
@@ -63,4 +80,30 @@ export async function requestDownloadTasks<Name extends CommandName>(
     })
   if (response.status === 'error') throw new Error(response.reason)
   return response.payload
+}
+
+export async function startBatchDownload(
+  params: Omit<Commands['start']['params'], 'id'>,
+  onProgress: (progress: DownloadPreparationProgress) => void
+) {
+  const id = crypto.randomUUID()
+  let done = false
+  let timer: ReturnType<typeof setTimeout>
+  const poll = async () => {
+    try {
+      const { progress } = await requestDownloadTasks('preparation', { id })
+      if (!done && progress) onProgress(progress)
+    } catch {
+      // The start request reports errors. A missed poll can wait for the next one.
+    } finally {
+      if (!done) timer = setTimeout(() => void poll(), 750)
+    }
+  }
+  timer = setTimeout(() => void poll(), 750)
+  try {
+    return await requestDownloadTasks('start', { ...params, id })
+  } finally {
+    done = true
+    clearTimeout(timer)
+  }
 }

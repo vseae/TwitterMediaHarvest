@@ -91,6 +91,36 @@ describe('DownloadTweetMedia', () => {
     jest.restoreAllMocks()
   })
 
+  it('leaves an uncached post for later without requesting it during cache-only preparation', async () => {
+    jest
+      .spyOn(mockTweetResponseCache, 'get')
+      .mockResolvedValueOnce(toSuccessResult(undefined))
+    const lookup = jest.spyOn(mockNativeFetchTweetSolution, 'process')
+
+    await expect(
+      downloadTweetMedia.prepare({ tweetInfo: mockTweetInfo, cacheOnly: true })
+    ).resolves.toBeUndefined()
+    expect(lookup).not.toHaveBeenCalled()
+  })
+
+  it('does not save download history when the post only has prepared files', async () => {
+    jest
+      .spyOn(mockTweetResponseCache, 'get')
+      .mockResolvedValueOnce(
+        toSuccessResult(
+          new TweetWithContent({ tweet: generateTweet(), content: '' })
+        )
+      )
+    const save = jest
+      .spyOn(mockDownloadHistoryRepo, 'save')
+      .mockResolvedValueOnce(undefined)
+
+    await expect(
+      downloadTweetMedia.prepare({ tweetInfo: mockTweetInfo })
+    ).resolves.toEqual(expect.any(Array))
+    expect(save).not.toHaveBeenCalled()
+  })
+
   describe('process', () => {
     it('should successfully download tweet using browser downloader', async () => {
       jest
@@ -115,7 +145,7 @@ describe('DownloadTweetMedia', () => {
 
       // Assert
       expect(result).toBe(true)
-      expect(mockhistorySave).toHaveBeenCalled()
+      expect(mockhistorySave).not.toHaveBeenCalled()
       expect(mockPublishAll).toHaveBeenCalled()
       expect(browserDownloaderBuilder).toHaveBeenCalled()
 
@@ -233,29 +263,6 @@ describe('DownloadTweetMedia', () => {
       expect(mockPublish).toHaveBeenCalledWith(expect.any(TweetParsingFailed))
     })
 
-    it('should handle download history save error gracefully', async () => {
-      // Arrange
-      jest
-        .spyOn(mockNativeFetchTweetSolution, 'process')
-        .mockResolvedValueOnce(toSuccessResult(mockTweet))
-      jest
-        .spyOn(mockDownloadSettingsRepo, 'get')
-        .mockResolvedValueOnce(generateDownloadSettings())
-
-      jest
-        .spyOn(mockDownloadHistoryRepo, 'save')
-        .mockResolvedValueOnce(new Error('Save failed'))
-
-      // Act
-      const result = await downloadTweetMedia.process({
-        tweetInfo: mockTweetInfo,
-        xTransactionIdProvider: mockXTransactionIdProvider,
-      })
-
-      // Assert
-      expect(result).toBe(true) // Should still succeed even if history save fails
-    })
-
     it('should use tweet cache from cache repository', async () => {
       jest
         .spyOn(mockDownloadSettingsRepo, 'get')
@@ -286,7 +293,7 @@ describe('DownloadTweetMedia', () => {
       })
 
       expect(result).toBeTrue()
-      expect(mockhistorySave).toHaveBeenCalledOnce()
+      expect(mockhistorySave).not.toHaveBeenCalled()
       expect(mockSolutionProcess).not.toHaveBeenCalled()
       expect(mockCacheGet).toHaveBeenCalledOnce()
     })
