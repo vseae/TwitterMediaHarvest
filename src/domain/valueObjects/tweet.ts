@@ -10,9 +10,9 @@ import type { TweetUser } from './tweetUser'
 
 export type TweetProps = {
   id: string
-  content?: string
   createdAt: Date
   hashtags: string[]
+  content: string
 
   user: TweetUser
   images: TweetMedia[]
@@ -24,15 +24,15 @@ export class Tweet extends ValueObject<TweetProps> {
     return this.props.id
   }
 
-  get content(): string {
-    return this.props.content ?? ''
-  }
-
   /**
    * Indicate the tweet is private or not.
    */
   get isPrivate(): boolean {
     return this.user.isProtected
+  }
+
+  get content(): string {
+    return this.props.content ?? ''
   }
 
   get user(): TweetUser {

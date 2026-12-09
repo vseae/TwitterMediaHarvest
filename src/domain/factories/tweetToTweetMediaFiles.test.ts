@@ -10,7 +10,9 @@ import {
 describe('unit test for tweet to tweet media files factory', () => {
   it('can make tweet medias from tweet', () => {
     const tweetUser = generateTweetUser()
+    const content = 'Post text for the filename'
     const tweet = new Tweet({
+      content,
       id: '1145141919810',
       user: tweetUser,
       createdAt: new Date(2222, 2, 2),
@@ -52,6 +54,7 @@ describe('unit test for tweet to tweet media files factory', () => {
         hash: 'hash',
         serial: 1,
         source: 'https://foo.bar/hash.png:orig',
+        tweetContent: content,
         tweetId: '1145141919810',
         tweetUser: tweetUser,
         type: 'thumbnail',
@@ -62,6 +65,7 @@ describe('unit test for tweet to tweet media files factory', () => {
         hash: 'hash',
         serial: 2,
         source: 'https://foo.bar/hash.mp4?tag=12',
+        tweetContent: content,
         tweetId: '1145141919810',
         tweetUser: tweetUser,
         type: 'video',
@@ -72,6 +76,7 @@ describe('unit test for tweet to tweet media files factory', () => {
         hash: 'hash',
         serial: 3,
         source: 'https://foo.bar/hash.mp4',
+        tweetContent: content,
         tweetId: '1145141919810',
         tweetUser: tweetUser,
         type: 'video',
@@ -82,6 +87,7 @@ describe('unit test for tweet to tweet media files factory', () => {
         hash: 'hash',
         serial: 4,
         source: 'https://foo.bar/hash?format=png&name=orig',
+        tweetContent: content,
         tweetId: '1145141919810',
         tweetUser: tweetUser,
         type: 'image',
@@ -94,6 +100,7 @@ describe('unit test for tweet to tweet media files factory', () => {
   it('skips unavailable media but preserves serial numbers', () => {
     const tweetUser = generateTweetUser()
     const tweet = new Tweet({
+      content: '',
       id: '1145141919810',
       user: tweetUser,
       createdAt: new Date(2222, 2, 2),
@@ -136,6 +143,7 @@ describe('unit test for tweet to tweet media files factory', () => {
         hash: 'hash',
         serial: 1,
         source: 'https://foo.bar/hash.png:orig',
+        tweetContent: '',
         tweetId: '1145141919810',
         tweetUser: tweetUser,
         type: 'thumbnail',
@@ -146,6 +154,7 @@ describe('unit test for tweet to tweet media files factory', () => {
         hash: 'hash',
         serial: 2,
         source: 'https://foo.bar/hash.mp4?tag=12',
+        tweetContent: '',
         tweetId: '1145141919810',
         tweetUser: tweetUser,
         type: 'video',
@@ -156,6 +165,7 @@ describe('unit test for tweet to tweet media files factory', () => {
         hash: 'hash',
         serial: 3,
         source: 'https://foo.bar/hash.mp4',
+        tweetContent: '',
         tweetId: '1145141919810',
         tweetUser: tweetUser,
         type: 'video',

@@ -1,8 +1,8 @@
 /** @jest-environment jsdom */
 import { WebExtAction } from '#libs/webExtMessage'
 import { BrowsedMediaPosts } from './browsedMediaPosts'
-import TwitterMediaObserver from './observers/TwitterMediaObserver'
-import { fireEvent, screen } from '@testing-library/dom'
+import XMediaObserver from './observers/XMediaObserver'
+import { fireEvent, screen, waitFor } from '@testing-library/dom'
 import { runtime } from 'webextension-polyfill'
 
 jest.mock(
@@ -10,7 +10,7 @@ jest.mock(
   () => '<svg viewBox="0 0 24 24"></svg>'
 )
 
-test('finds a video in the new X timeline and adds a download button to its post controls', () => {
+test('finds a video in the new X timeline and adds a download button to its post controls', async () => {
   document.body.innerHTML = `
     <main>
       <div role="link" data-navigation-stop data-href="/alice/status/10">
@@ -34,9 +34,16 @@ test('finds a video in the new X timeline and adds a download button to its post
       new URL('https://x.com/alice'),
       document.querySelector('main')
     )
-    new TwitterMediaObserver().observeRoot()
+    new XMediaObserver().observe()
     const actionBar = screen.getByRole('group', { name: '41 replies' })
-    const button = actionBar.querySelector('[data-testid="harvester-button"]')
+    const button = await waitFor(() => {
+      const control = actionBar.querySelector(
+        '[data-testid="harvester-button"]'
+      )
+      if (!control)
+        throw new Error('Download button missing from post controls')
+      return control
+    })
 
     expect({ posts, button: !!button }).toMatchObject({
       posts: [{ screenName: 'alice', tweetId: '10' }],

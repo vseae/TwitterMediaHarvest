@@ -5,7 +5,7 @@
  */
 import { TweetInfo } from '#domain/valueObjects/tweetInfo'
 import { toErrorResult, toSuccessResult } from '#utils/result'
-import { isInTweetStatus } from './checker'
+import { isAnonymousMode, isInTweetStatus, isX } from './checker'
 import * as A from 'fp-ts/Array'
 import * as E from 'fp-ts/Either'
 import { fromPredicate as optionFromPredicate } from 'fp-ts/lib/Option'
@@ -29,6 +29,8 @@ const isModernPost = (post: HTMLElement) =>
  */
 export const isArticleInStatus = (article: HTMLElement) => {
   if (article instanceof HTMLDivElement) return false
+  if (isX())
+    return elementExists('a[aria-current="page"][href*="/status/"]', article)
   const articleClassLength = article.classList.length
   const isMagicLength =
     articleClassLength === 3 ||
@@ -52,11 +54,56 @@ export const isArticleInStream = (article: HTMLElement) => {
   )
 }
 
+// Assume that the observer has detected media viewer.
+const X_VIEWER_QUERY = '[data-harvest-observe-id="Media Viewer"]'
+/** The legacy frontend shows the media viewer and its thread in a modal. */
+const LEGACY_VIEWER_QUERY = '[aria-labelledby="modal-header"]'
+
+export const isMediaViewerOpenFor = (
+  article: HTMLElement,
+  viewerQuery = X_VIEWER_QUERY
+): boolean => {
+  if (!article) return false
+  const articleAnchor = $('a[href*="/status/"]', article)
+  if (!articleAnchor) return false
+
+  const href = articleAnchor.getAttribute('href')
+  const viewerAnalyticsAnchor = $(
+    `${viewerQuery} a[href^="${href}/"]:not(article a)`
+  )
+
+  return (
+    Boolean(viewerAnalyticsAnchor) ||
+    (viewerQuery === X_VIEWER_QUERY && isViewerUrlFor(article, href))
+  )
+}
+
 /**
+ * The viewer's action bar unmounts when its media fails to load, but the URL
+ * still names the media. Articles behind the viewer live in `main`, not a portal.
+ */
+const isViewerUrlFor = (article: HTMLElement, href: string | null) => {
+  const status = href?.match(/\/\w+\/status\/\d+/)?.[0]
+  return (
+    Boolean(status && article.closest('[data-base-ui-portal]')) &&
+    new RegExp(`^${status}/(photo|video)/\\d+`).test(location.pathname)
+  )
+}
+
+/**
+ * In X, a non-article element is the media viewer action bar container.
+ * In the legacy frontend, it is a div. In both, the viewer's focused tweet in
+ * its thread holds no media of its own.
+ *
  * @param {HTMLElement} article
  */
 export const isArticlePhotoMode = (article: HTMLElement) =>
-  article instanceof HTMLDivElement && !article.matches(modernTimelinePost)
+  !article.matches(modernTimelinePost) &&
+  (isX()
+    ? article.tagName !== 'ARTICLE' || isMediaViewerOpenFor(article)
+    : article instanceof HTMLDivElement ||
+      (Boolean(article.closest(LEGACY_VIEWER_QUERY)) &&
+        isMediaViewerOpenFor(article, LEGACY_VIEWER_QUERY)))
 
 /**
  * @param {HTMLElement} article
@@ -67,8 +114,17 @@ export const selectArtcleMode = (article: HTMLElement): TweetMode => {
   return 'stream'
 }
 
-export const isAritcleHasQuotedContent = (article: HTMLElement): boolean =>
-  $$('time', article).length > 1
+/** Introduced in 2026-11 */
+export const isOwnByEmbedded = (ele: HTMLElement): boolean =>
+  Boolean(ele.closest('[data-slot="embedded-tweet-frame"]'))
+
+export const isArticleHasQuotedContent = (article: HTMLElement): boolean =>
+  $$('time', article).length > 1 ||
+  elementExists('[data-slot="embedded-tweet-frame"]', article)
+
+export const isArticleQuoted = (article: HTMLElement): boolean =>
+  Boolean(article?.parentElement?.closest('article')) ||
+  isOwnByEmbedded(article)
 
 const makePhotoUrlPattern = (statusHref: string): string => {
   const statusPath = URL.canParse(statusHref)
@@ -110,22 +166,26 @@ const aricleHasPhoto = (article: HTMLElement): boolean => {
   return photoEle ? !isPhotoInQuotedContent(photoEle) : false
 }
 
-const getVideoCompoent = (article: HTMLElement): HTMLElement | undefined =>
-  $<HTMLElement>('[data-testid="videoPlayer"]', article) ||
-  $<HTMLElement>('[data-testid="playButton"]', article) ||
-  $<HTMLElement>('[data-testid="videoComponent"]', article)
+/**
+ * In X, a card's media wrapper is followed by a link with an absolute URL
+ * ("From example.com"), unlike X's own relative links. That link renders with
+ * the media; the overlay link on the video comes later. A tweet's own card
+ * excludes other media of its own, but a quoted tweet can have its own card.
+ * A live broadcast (Periscope-hosted video) links to `/i/broadcasts/` instead.
+ */
+const X_CARD_QUERY = [
+  'div + a[target="_blank"][href^="http"]',
+  'a[href^="/i/broadcasts/"]',
+]
+  .map(q => `${q}:not(article article *, [data-slot="embedded-tweet-frame"] *)`)
+  .join(', ')
 
-const articleHasVideo = (article: HTMLElement): boolean => {
-  const videoComponent = getVideoCompoent(article)
-  return Boolean(
-    videoComponent &&
-    !isVideoInQuotedContent(videoComponent) &&
-    !isBelongsToCard(videoComponent)
-  )
-}
+/** In the legacy frontend, a quoted tweet is a link element, not an article. */
+const LEGACY_CARD_QUERY = '[data-testid="card.wrapper"]:not([role="link"] *)'
 
-const isBelongsToCard = (ele: HTMLElement): boolean =>
-  Boolean(ele?.closest('[data-testid="card.wrapper"]'))
+const isCardArticle = (article: HTMLElement): boolean =>
+  elementExists(isX() ? X_CARD_QUERY : LEGACY_CARD_QUERY, article)
+
 const isVideoInQuotedContent = (ele: HTMLElement) =>
   Boolean(ele?.closest('[role="link"]')?.querySelector('time'))
 const isPhotoInQuotedContent = (ele: HTMLElement) =>
@@ -133,22 +193,44 @@ const isPhotoInQuotedContent = (ele: HTMLElement) =>
     ele?.closest('[id^="id"]:not([aria-labelledby])')?.querySelector('time')
   )
 
+/**
+ * Get first video-like component from specified element.
+ */
+const getFirstVideoComponentFrom = (
+  article: HTMLElement
+): HTMLElement | undefined =>
+  $<HTMLElement>('[data-testid="videoPlayer"]', article) ||
+  $<HTMLElement>('[data-testid="playButton"]', article) ||
+  $<HTMLElement>('[data-testid="videoComponent"]', article) ||
+  $<HTMLElement>('video', article)
+
+const articleHasVideo = (article: HTMLElement): boolean => {
+  const videoComponent = getFirstVideoComponentFrom(article)
+  if (!videoComponent) return false
+  return (
+    !isOwnByEmbedded(videoComponent) && !isVideoInQuotedContent(videoComponent)
+  )
+}
+
+export const articleHasMedia = (article: HTMLElement) => {
+  if (!article) return false
+  if (isArticlePhotoMode(article)) return true
+  if (isCardArticle(article)) return false
+  if (isModernPost(article) && hasModernMedia(article)) return true
+  if (article.matches(modernTimelinePost)) return false
+  return articleHasVideo(article) || aricleHasPhoto(article)
+}
+
 export const findButton = (article: HTMLElement): HTMLElement | undefined =>
   $<HTMLElement>('.deck-harvester', article) ||
   $<HTMLElement>('.harvester', article)
-
-export const articleHasMedia = (article: HTMLElement) =>
-  article &&
-  (isModernPost(article)
-    ? hasModernMedia(article)
-    : articleHasVideo(article) || aricleHasPhoto(article))
 
 function hasModernMedia(post: HTMLElement) {
   return $$('[data-ujs-media-wrapper]', post).some(wrapper => {
     const owner = wrapper.closest('[role="link"][data-href]')
     if (
       (owner && owner !== post && post.contains(owner)) ||
-      isBelongsToCard(wrapper)
+      isOwnByEmbedded(wrapper)
     )
       return false
     return elementExists(
@@ -158,13 +240,13 @@ function hasModernMedia(post: HTMLElement) {
   })
 }
 
-export const isArticleCanBeAppend = (article: HTMLElement) =>
+export const canArticleBeAppended = (article: HTMLElement) =>
   !(
     elementExists('.deck-harvester', article) ||
     elementExists('.harvester', article)
   )
 
-export const parseTweetInfo = (article: HTMLElement) =>
+const parseTweetInfoUncached = (article: HTMLElement) =>
   pipe(
     E.Do,
     E.bind('links', () =>
@@ -200,12 +282,55 @@ export const parseTweetInfo = (article: HTMLElement) =>
     )
   )
 
+/**
+ * Guards against burst invocations. Only successes are cached, since an
+ * article may be parsed before it is hydrated. The page path is part of the
+ * key because the result depends on the current page (status vs. stream).
+ */
+const tweetInfoCache = new WeakMap<
+  HTMLElement,
+  { path: string; info: TweetInfo }
+>()
+
+export const parseTweetInfo = (
+  article: HTMLElement
+): E.Either<string, TweetInfo> => {
+  const path = article.getAttribute('data-href') ?? location.pathname
+  const hit = tweetInfoCache.get(article)
+  if (hit?.path === path) return E.right(hit.info)
+
+  const result = parseTweetInfoUncached(article)
+  if (E.isRight(result))
+    tweetInfoCache.set(article, { path, info: result.right })
+  return result
+}
+
 const featureRegEx = Object.freeze({
   id: /(?:status\/)(\d+)/,
   screenName: /(\w+)\/(?:status\/)/,
   photoModeUrl: /\w+\/status\/\d+\/(photo|video)\/\d+/,
   editedHistoryUrl: /(?<=.+)\/history$/,
 })
+
+const getLinksFromPhotoMode = (article: HTMLElement): HTMLElement[] =>
+  $$('[href*="analytics"]', article)
+
+const getLinksFromXArticle = (article: HTMLElement): HTMLElement[] => {
+  if (isArticleInStatus(article))
+    return $$('a[aria-current="page"][href*="/status/"]', article)
+
+  const parentLinks = article?.parentElement
+    ? $$(':scope > a', article.parentElement)
+    : []
+  if (parentLinks.length > 0) return parentLinks
+
+  // The media viewer's focused tweet has neither link. Unlike its quoted tweet,
+  // it has an analytics link.
+  return $$('a[href*="/status/"][href$="/analytics"]', article)
+}
+
+const getLinksFromTwitterArticle = (article: HTMLElement): HTMLElement[] =>
+  $$('[data-testid="User-Name"] [href]', article)
 
 export const getLinksFromArticle = (article: HTMLElement): string[] => {
   if (isModernPost(article)) {
@@ -217,16 +342,33 @@ export const getLinksFromArticle = (article: HTMLElement): string[] => {
     if (path && /^\/\w+\/status\/\d+$/.test(path)) return [path]
   }
   const anchorEles = isArticlePhotoMode(article)
-    ? $$('[href*="analytics"]', article)
-    : $$('[data-testid="User-Name"] [href]', article)
+    ? getLinksFromPhotoMode(article)
+    : isX()
+      ? getLinksFromXArticle(article)
+      : getLinksFromTwitterArticle(article)
+
   const timeEle = $('a > time', article)
   if (timeEle?.parentElement?.tagName === 'A')
     anchorEles.push(timeEle.parentElement)
-  return anchorEles
-    .filter(e => e.hasAttribute('href'))
-    .map(e => e.getAttribute('href'))
-    .filter(isString)
-    .map(path => path.replace(featureRegEx.editedHistoryUrl, ''))
+
+  if (anchorEles.length > 0)
+    return anchorEles
+      .filter(e => e.hasAttribute('href'))
+      .map(e => e.getAttribute('href'))
+      .filter(href => href !== null)
+      .map(path => path.replace(featureRegEx.editedHistoryUrl, ''))
+
+  // Use meta element to parse link of tweet.
+  if (isAnonymousMode()) {
+    const anchorEle = $('a[data-base-ui-tooltip-trigger]', article)
+    if (anchorEle) return [anchorEle.href]
+
+    const urlMeta = $('meta[itemprop="url"]', article)
+    if (urlMeta)
+      return [urlMeta.content.replace(featureRegEx.editedHistoryUrl, '')]
+  }
+
+  return []
 }
 
 export const getTweetIdFromLink = (link: string) =>

@@ -15,14 +15,13 @@ import { toErrorResult, toSuccessResult } from '#utils/result'
 import type { ObjectUrl } from '#utils/url'
 import type {
   DownloadHistoryInfo,
-  DownloadHistoryQueryResponse,
   Query,
 } from '../../applicationUseCases/searchDownloadHistory'
 import { SearchDownloadHistoryUseCase } from '../../applicationUseCases/searchDownloadHistory'
 import { v5PortableDownloadHistoryToDownloadHistories } from '../../mappers/portableDownloadHistory'
 import { toError } from 'fp-ts/lib/Either'
 import Joi from 'joi'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import semver from 'semver'
 
 export type DownloadHistoryItem = DownloadHistoryInfo
@@ -35,6 +34,7 @@ interface WithCallbacks {
 export type DownloadHistoryHook = {
   info: {
     isLoaded: boolean
+    isImporting: boolean
     hasNextPage: boolean
     hasPrevPage: boolean
     total: number
@@ -92,154 +92,85 @@ const useDownloadHistory = ({
   downloadHistoryRepo,
 }: UseDownloadHistoryProps): DownloadHistoryHook => {
   const [items, setItems] = useState<DownloadHistoryInfo[]>([])
-  const [query, setQuery] = useState<SearchQuery>(DEFAULT_QUERY)
+  const queryRef = useRef<SearchQuery>(DEFAULT_QUERY)
   const [pageInfo, setPageInfo] = useState<PageInfo>({
     prev: null,
     current: 1,
     next: null,
     total: 1,
   })
-  const [itemPerPage, setItemPerPage] = useState(initItemPerPage)
+  const itemPerPageRef = useRef(initItemPerPage)
   const [isLoaded, setLoaded] = useState(false)
+  const [isImporting, setImporting] = useState(false)
   const [total, setTotal] = useState(0)
 
-  const setResultByResponse = useCallback(
-    (resp: DownloadHistoryQueryResponse) => {
+  const latestRequestRef = useRef(0)
+
+  /**
+   * Load a page with the current query and page size.
+   * Only the latest request updates state, so out-of-order responses are dropped.
+   */
+  const load = useCallback(
+    async (page: number, options?: WithCallbacks) => {
+      const requestId = ++latestRequestRef.current
+      const resp = await searchDownloadHistoryUseCase.process({
+        ...queryRef.current,
+        itemPerPage: itemPerPageRef.current,
+        page,
+      })
+      if (requestId !== latestRequestRef.current) return
+
       setItems(resp.result.items)
       setTotal(resp.$metadata.matchedCount)
       setPageInfo(resp.$metadata.page)
-    },
-    []
-  )
-
-  const loadLatest = useCallback(
-    async ({
-      itemPerPage,
-      query,
-    }: {
-      itemPerPage: number
-      query: SearchQuery
-    }) => {
-      const resp = await searchDownloadHistoryUseCase.process({
-        ...query,
-        itemPerPage: itemPerPage,
-        page: 1,
-      })
-
-      return setResultByResponse(resp)
-    },
-    [setResultByResponse, searchDownloadHistoryUseCase]
-  )
-
-  useEffect(() => {
-    loadLatest({ itemPerPage, query }).then(() => {
       setLoaded(true)
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+      options?.cbs.forEach(cb => cb())
+    },
+    [searchDownloadHistoryUseCase]
+  )
+
+  // No cleanup needed: a newer load supersedes this one via `latestRequestRef`.
+  useEffect(() => {
+    load(1)
+  }, [load])
 
   const prevPage: DownloadHistoryHook['pageHandler']['prevPage'] = useCallback(
     options => {
-      if (pageInfo.prev === null) return
-      searchDownloadHistoryUseCase
-        .process({
-          filter: query.filter,
-          hashtags: query.hashtags,
-          itemPerPage: itemPerPage,
-          page: pageInfo.prev,
-        })
-        .then(setResultByResponse)
-        .then(() => {
-          if (options) options.cbs.forEach(cb => cb())
-        })
+      if (pageInfo.prev !== null) load(pageInfo.prev, options)
     },
-    [
-      itemPerPage,
-      pageInfo.prev,
-      query.filter,
-      query.hashtags,
-      searchDownloadHistoryUseCase,
-      setResultByResponse,
-    ]
+    [load, pageInfo.prev]
   )
 
   const nextPage: DownloadHistoryHook['pageHandler']['nextPage'] = useCallback(
     options => {
-      if (pageInfo.next === null) return
-      searchDownloadHistoryUseCase
-        .process({
-          filter: query.filter,
-          hashtags: query.hashtags,
-          itemPerPage: itemPerPage,
-          page: pageInfo.next,
-        })
-        .then(setResultByResponse)
-        .then(() => {
-          if (options) options.cbs.forEach(cb => cb())
-        })
+      if (pageInfo.next !== null) load(pageInfo.next, options)
     },
-    [
-      itemPerPage,
-      pageInfo.next,
-      query.filter,
-      query.hashtags,
-      searchDownloadHistoryUseCase,
-      setResultByResponse,
-    ]
+    [load, pageInfo.next]
   )
 
   const specifyPage: DownloadHistoryHook['pageHandler']['specifyPage'] =
     useCallback(
       (page, options) => {
-        searchDownloadHistoryUseCase
-          .process({
-            filter: query.filter,
-            hashtags: query.hashtags,
-            itemPerPage: itemPerPage,
-            page: page,
-          })
-          .then(setResultByResponse)
-          .then(() => {
-            if (options) options.cbs.forEach(cb => cb())
-          })
+        load(page, options)
       },
-      [
-        itemPerPage,
-        query.filter,
-        query.hashtags,
-        searchDownloadHistoryUseCase,
-        setResultByResponse,
-      ]
+      [load]
     )
 
+  // Local alias: lint treats `.current` as a ref read.
+  const currentPage = pageInfo.current
   const setItemCount: DownloadHistoryHook['pageHandler']['setItemPerPage'] =
     useCallback(
       (count, options) => {
-        setItemPerPage(count)
-        searchDownloadHistoryUseCase
-          .process({
-            filter: query.filter,
-            hashtags: query.hashtags,
-            itemPerPage: count,
-            page: pageInfo.current,
-          })
-          .then(setResultByResponse)
-          .then(() => {
-            if (options) options.cbs.forEach(cb => cb())
-          })
+        itemPerPageRef.current = count
+        load(currentPage, options)
       },
-      [
-        pageInfo,
-        query.filter,
-        query.hashtags,
-        searchDownloadHistoryUseCase,
-        setResultByResponse,
-      ]
+      [load, currentPage]
     )
 
   return {
     info: {
       isLoaded: isLoaded,
+      isImporting,
       total: total,
       totalPages: pageInfo.total,
       currentPage: pageInfo.current,
@@ -257,38 +188,44 @@ const useDownloadHistory = ({
       deleteItemById: async id => downloadHistoryRepo.removeByTweetId(id),
       search: useCallback(
         query => {
-          setQuery(query)
-          loadLatest({ itemPerPage, query })
+          queryRef.current = query
+          load(1)
         },
-        [itemPerPage, loadLatest]
+        [load]
       ),
       refresh: useCallback(
         options => {
-          setQuery(DEFAULT_QUERY)
-          loadLatest({ itemPerPage, query: DEFAULT_QUERY }).then(() => {
-            if (options) options.cbs.forEach(cb => cb())
-          })
+          queryRef.current = DEFAULT_QUERY
+          load(1, options)
         },
-        [itemPerPage, loadLatest]
+        [load]
       ),
       import: useCallback<DownloadHistoryHook['handler']['import']>(
-        async data => {
-          const { value: portableHistory, error } =
-            validatePortableHistoryData(data)
+        data =>
+          whileFlagged(setImporting, async () => {
+            // Let the spinner paint before the synchronous parse blocks the main thread.
+            // The CSS spinner keeps turning on the compositor; the rest of the page stays frozen
+            // during the parse. Move parsing to a Worker if that becomes a problem.
+            await waitForNextPaint()
+            const { value: portableHistory, error } =
+              validatePortableHistoryData(data)
 
-          if (error) {
-            // eslint-disable-next-line no-console
-            console.error(error)
-            return new PortableHistoryFormatError('Invalid format', {
-              cause: error,
-            })
-          }
+            if (error) {
+              // eslint-disable-next-line no-console
+              console.error(error)
+              return new PortableHistoryFormatError('Invalid format', {
+                cause: error,
+              })
+            }
 
-          return await portableDownloadHistoryRepo.import(
-            v5PortableDownloadHistoryToDownloadHistories(portableHistory)
-          )
-        },
-        [portableDownloadHistoryRepo]
+            const importError = await portableDownloadHistoryRepo.import(
+              v5PortableDownloadHistoryToDownloadHistories(portableHistory)
+            )
+            // Keep the current query so the table stays in sync with the search form.
+            if (!importError) load(1)
+            return importError
+          }),
+        [portableDownloadHistoryRepo, load]
       ),
       export: useCallback(async () => {
         const result = await portableDownloadHistoryRepo.export(async blob =>
@@ -353,6 +290,27 @@ const validatePortableHistoryData = (
 
   return toSuccessResult(V5PortableHistory.fromJSON(portableHistoryObject))
 }
+
+/**
+ * Raises `setFlag` for the duration of `task`.
+ * Must stay outside hooks/components: React Compiler rewrites `using` there as
+ * `const` and drops disposal.
+ */
+async function whileFlagged<T>(
+  setFlag: (value: boolean) => void,
+  task: () => Promise<T>
+): Promise<T> {
+  using stack = new DisposableStack()
+  setFlag(true)
+  stack.defer(() => setFlag(false))
+  return await task()
+}
+
+/** rAF fires before the paint; the timeout runs right after it. */
+const waitForNextPaint = () =>
+  new Promise<void>(resolve =>
+    requestAnimationFrame(() => setTimeout(resolve, 0))
+  )
 
 const parseJson = (data: string) => {
   try {

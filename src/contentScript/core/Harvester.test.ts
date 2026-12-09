@@ -1,12 +1,10 @@
 /**
  * @jest-environment jsdom
  */
-import { makeHarvestButton } from './Harvester'
+import { isSuccessResult } from '#utils/result'
+import { bleachButton, makeHarvestButton } from './Harvester'
 import { screen } from '@testing-library/dom'
-import * as IOE from 'fp-ts/lib/IOEither'
 import { pipe } from 'fp-ts/lib/function'
-import fs from 'fs/promises'
-import sysPath from 'path'
 import { runtime } from 'webextension-polyfill'
 
 const setPath = (path: string) => history.replaceState(null, '', path)
@@ -25,106 +23,79 @@ jest.mock(
 `
 )
 
+/** `isArticleInStream` and `isArticleInStatus` read the class count. */
+const classes = (count: number) =>
+  Array.from({ length: count }, (_, i) => `c${i}`).join(' ')
+
+const actionBar = `
+  <div role="group" aria-label="actions">
+    <div data-testid="reply"><div><svg></svg></div></div>
+  </div>
+`
+
+// ponytail: edited variants differ only in links, which button making ignores
 describe.each([
   {
     context: 'timeline',
-    filePath: sysPath.resolve(
-      __dirname,
-      '..',
-      'testCases',
-      'tweet',
-      'timeline.html'
-    ),
+    html: `<article data-testid="tweet" class="${classes(9)}">${actionBar}</article>`,
     path: '/birdman46049238',
   },
   {
     context: 'modal',
-    filePath: sysPath.resolve(
-      __dirname,
-      '..',
-      'testCases',
-      'tweet',
-      'modal.html'
-    ),
+    html: `<div data-testid="tweet">${actionBar}</div>`,
     path: '/birdman46049238/status/1852311426666537322/video/1',
   },
   {
     context: 'status',
-    filePath: sysPath.resolve(
-      __dirname,
-      '..',
-      'testCases',
-      'tweet',
-      'status.html'
-    ),
+    html: `<article data-testid="tweet" class="${classes(6)}">${actionBar}</article>`,
     path: '/birdman46049238/status/1852311426666537322',
   },
-  {
-    context: 'edited-status',
-    filePath: sysPath.resolve(
-      __dirname,
-      '..',
-      'testCases',
-      'tweet',
-      'edited-status.html'
-    ),
-    path: '/seigura/status/1842037500065546723',
-  },
-  {
-    context: 'edited-modal',
-    filePath: sysPath.resolve(
-      __dirname,
-      '..',
-      'testCases',
-      'tweet',
-      'edited-modal.html'
-    ),
-    path: '/seigura/status/1842037500065546723/photo/3',
-  },
-  {
-    context: 'edited-timeline',
-    filePath: sysPath.resolve(
-      __dirname,
-      '..',
-      'testCases',
-      'tweet',
-
-      'edited-timeline.html'
-    ),
-    path: '/seigura',
-  },
-])('unit test for Harvester', ({ filePath, path, context }) => {
+])('unit test for Harvester in $context', ({ html, path }) => {
   const getArticle = () => screen.getAllByTestId('tweet')[0]
 
-  beforeAll(async () => {
-    const content = await fs.readFile(filePath, 'utf-8')
-    document.body.innerHTML = content
+  beforeAll(() => {
+    document.body.innerHTML = html
     setPath(path)
   })
 
-  afterAll(async () => {
+  afterAll(() => {
     document.body.innerHTML = ''
     setPath('/')
   })
 
-  it(`can make harvest button ion context: ${context}`, () => {
+  it('can make harvest button', () => {
     // makeHarvestButton will calls `runtime.sendMessage` to check button status
     jest
       .spyOn(runtime, 'sendMessage')
       .mockResolvedValue({ status: 'ok', payload: { isExist: true } })
 
-    const result = pipe(
-      getArticle(),
-      makeHarvestButton,
-      IOE.match(
-        () => 'bad',
-        () => 'ok'
-      )
-    )()
+    const result = pipe(getArticle(), makeHarvestButton)()
 
-    expect(result).toBe('ok')
+    expect(isSuccessResult(result)).toBeTrue()
 
     const harvesterButton = screen.queryByTestId('harvester-button')
     expect(harvesterButton).toBeInTheDocument()
   })
+})
+
+it('should remove the identity and state of the sample button', () => {
+  document.body.innerHTML = `
+  <button id="base-ui-1" type="button" tabindex="0" class="btn"
+    data-engagement-action="share" data-slot="xds-menu-trigger"
+    aria-haspopup="menu" aria-expanded="true" aria-label="Share">
+    <span data-popup-open=""><svg aria-hidden="true"></svg></span>
+  </button>
+  `
+  const sample = document.querySelector<HTMLElement>('button')
+  if (!sample) throw new Error('HTML is wrongly set')
+
+  const button = bleachButton(sample)
+  const attributesOf = (ele: Element) =>
+    [ele, ...ele.querySelectorAll('*')].flatMap(e =>
+      [...e.attributes].map(a => a.name)
+    )
+
+  expect(attributesOf(button).sort()).toEqual(['class', 'tabindex', 'type'])
+  expect(button).toHaveAttribute('tabindex', '-1')
+  expect(sample).toHaveAttribute('id', 'base-ui-1')
 })

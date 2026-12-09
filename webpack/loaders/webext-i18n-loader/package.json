@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "gettext-parser": "^9.0.2",
-    "glob": "^13.0.6",
+    "glob": "^14.0.6",
     "schema-utils": "^4.3.3",
     "source-map": "^0.7.6",
     "typescript": "^6.0.2",
@@ -31,7 +31,7 @@
     "eslint": "^10.2.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.5",
-    "jest": "^30.3.0",
+    "jest": "^30.5.2",
     "memfs": "^4.57.1",
     "prettier": "^3.8.1",
     "prettier-eslint": "^17.1.2",

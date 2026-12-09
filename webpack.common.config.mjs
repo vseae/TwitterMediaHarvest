@@ -11,7 +11,7 @@ import { merge } from 'webpack-merge'
 
 const require = createRequire(import.meta.url)
 
-const { DefinePlugin } = webpack
+const { DefinePlugin, NormalModuleReplacementPlugin } = webpack
 
 /** @type {import('webpack').Configuration} */
 const config = {
@@ -34,6 +34,23 @@ const config = {
     path: resolve(process.cwd(), 'build'),
     compareBeforeEmit: false,
   },
+  plugins: [
+    // Swap core-js internals that carry legacy IE fallbacks for native built-ins.
+    // Store reviewers flag those fallbacks as obfuscated code; see the shims.
+    new NormalModuleReplacementPlugin(
+      /[\\/]internals[\\/](object-create|object-get-prototype-of)(\.js)?$/,
+      resource => {
+        if (!/[\\/]core-js[\\/]/.test(resource.context)) return
+        const [, name] = resource.request.match(
+          /(object-create|object-get-prototype-of)(\.js)?$/
+        )
+        resource.request = resolve(
+          import.meta.dirname,
+          `webpack/shims/core-js-${name}.cjs`
+        )
+      }
+    ),
+  ],
   module: {
     rules: [
       {
@@ -46,6 +63,10 @@ const config = {
           {
             loader: 'ts-loader',
             options: {
+              // isolatedModules forces preserveConstEnums; turn it off here so tsc inlines const enums in the bundle.
+              // Must stay a full-program build (no transpileOnly) for cross-file inlining.
+              // jsx: preserve hands JSX to babel so React Compiler can detect components.
+              compilerOptions: { isolatedModules: false, jsx: 'preserve' },
               getCustomTransformers: () => ({
                 before: [
                   i18nTransformer({
@@ -71,6 +92,8 @@ const config = {
  */
 export default (env, argv) => {
   const isProduction = isProductionMode(argv)
+  // babel.config picks dev/prod JSX runtime from this.
+  process.env.BABEL_ENV ??= isProduction ? 'production' : 'development'
   const isSelfSign = env['self-sign'] ?? false
   const BROWSER = env.target
   const BROWSER_DIR = isSelfSign ? BROWSER + '-signed' : BROWSER

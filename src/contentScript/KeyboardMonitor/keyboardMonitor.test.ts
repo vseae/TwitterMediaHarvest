@@ -5,8 +5,6 @@
 import DownloadKey from './DownloadKey'
 import { TweetDeckBetaKeyboardMonitor } from './tweetDeckKeyboardMonitor'
 import { TwitterKeyboardMonitor } from './twitterKeyboardMonitor'
-import fs from 'fs/promises'
-import path from 'path'
 
 describe.each([
   {
@@ -44,11 +42,16 @@ describe.each([
       ele.dispatchEvent(keyUpEvent)
     }
 
-    beforeAll(async () => {
+    beforeAll(() => {
       const keyboardMonitor = new KeyboardMonitor()
-      const filePath = path.resolve(__dirname, 'testCases', 'article.html')
-      const content = await fs.readFile(filePath, 'utf8')
-      document.body.innerHTML = content
+      document.body.innerHTML = `
+      <article id="article" data-harvest-article>
+        <button id="button" class="harvester"></button>
+        <div id="editor" class="Some-Editor"></div>
+      </article>
+      <input id="input" />
+      <textarea id="textArea"></textarea>
+      `
 
       document.addEventListener('keydown', e =>
         keyboardMonitor.handleKeyDown(e)
@@ -66,6 +69,21 @@ describe.each([
       article.focus()
       pressDownloadKeyOn(article)
 
+      expect(mockButtonClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('can trigger download when the focused wrapper holds the article', () => {
+      // In X, the focusable tweet element wraps the article.
+      const wrapper = document.createElement('div')
+      wrapper.tabIndex = 0
+      const article = getArticle()
+      article.replaceWith(wrapper)
+      wrapper.append(article)
+
+      wrapper.focus()
+      pressDownloadKeyOn(wrapper)
+
+      wrapper.replaceWith(article)
       expect(mockButtonClick).toHaveBeenCalledTimes(1)
     })
 

@@ -99,10 +99,15 @@ exports[`unit test for GeneralOptions component can render properly 1`] = `
               <div
                 class="css-l4dkwv"
               >
-                tweetUser-1145141919810-02.jpg
+                <bdi
+                  dir="ltr"
+                >
+                  tweetUser-1145141919810-02.jpg
+                </bdi>
               </div>
               <div
-                class="css-98ydye"
+                class="css-lecq8k"
+                dir="ltr"
               >
                 <span
                   aria-describedby="DndDescribedBy-2"
@@ -332,6 +337,12 @@ exports[`unit test for GeneralOptions component can render properly 1`] = `
                 >
                   Translated&lt;options:general:filenameToken_Tweet Timestamp&gt;
                 </div>
+                <div
+                  class="css-1a5orfg"
+                  data-testid="pattern-token-tweet-content"
+                >
+                  Translated&lt;options:general:filenameToken_Tweet Content&gt;
+                </div>
               </div>
             </div>
           </div>
@@ -364,12 +375,13 @@ exports[`unit test for GeneralOptions component can render properly 1`] = `
               <p
                 class="chakra-text css-qljqz"
               >
-                Create sub-directory under the default download directory. Sub-directory can be seperated with "/".
+                Create sub-directory under the default download directory. Sub-directory can be separated with "/".
               </p>
                
               <input
                 class="chakra-input css-0"
                 data-testid="subDirectory-input"
+                dir="ltr"
                 id="field-_r_5_"
                 placeholder="twitter_media_harvest"
                 value="download"
@@ -624,10 +636,15 @@ exports[`unit test for GeneralOptions component test user behavior in chrome the
               <div
                 class="css-l4dkwv"
               >
-                tweetUser-1145141919810-02.jpg
+                <bdi
+                  dir="ltr"
+                >
+                  tweetUser-1145141919810-02.jpg
+                </bdi>
               </div>
               <div
-                class="css-98ydye"
+                class="css-lecq8k"
+                dir="ltr"
               >
                 <span
                   aria-describedby="DndDescribedBy-3"
@@ -857,6 +874,12 @@ exports[`unit test for GeneralOptions component test user behavior in chrome the
                 >
                   Translated&lt;options:general:filenameToken_Tweet Timestamp&gt;
                 </div>
+                <div
+                  class="css-1a5orfg"
+                  data-testid="pattern-token-tweet-content"
+                >
+                  Translated&lt;options:general:filenameToken_Tweet Content&gt;
+                </div>
               </div>
             </div>
           </div>
@@ -889,12 +912,13 @@ exports[`unit test for GeneralOptions component test user behavior in chrome the
               <p
                 class="chakra-text css-qljqz"
               >
-                Create sub-directory under the default download directory. Sub-directory can be seperated with "/".
+                Create sub-directory under the default download directory. Sub-directory can be separated with "/".
               </p>
                
               <input
                 class="chakra-input css-0"
                 data-testid="subDirectory-input"
+                dir="ltr"
                 id="field-_r_d_"
                 placeholder="twitter_media_harvest"
                 value="download"
@@ -1149,10 +1173,15 @@ exports[`unit test for GeneralOptions component test user behavior in chrome the
               <div
                 class="css-l4dkwv"
               >
-                tweetUser-1145141919810-02.jpg
+                <bdi
+                  dir="ltr"
+                >
+                  tweetUser-1145141919810-02.jpg
+                </bdi>
               </div>
               <div
-                class="css-98ydye"
+                class="css-lecq8k"
+                dir="ltr"
               >
                 <span
                   aria-describedby="DndDescribedBy-3"
@@ -1382,6 +1411,12 @@ exports[`unit test for GeneralOptions component test user behavior in chrome the
                 >
                   Translated&lt;options:general:filenameToken_Tweet Timestamp&gt;
                 </div>
+                <div
+                  class="css-1a5orfg"
+                  data-testid="pattern-token-tweet-content"
+                >
+                  Translated&lt;options:general:filenameToken_Tweet Content&gt;
+                </div>
               </div>
             </div>
           </div>
@@ -1414,12 +1449,13 @@ exports[`unit test for GeneralOptions component test user behavior in chrome the
               <p
                 class="chakra-text css-qljqz"
               >
-                Create sub-directory under the default download directory. Sub-directory can be seperated with "/".
+                Create sub-directory under the default download directory. Sub-directory can be separated with "/".
               </p>
                
               <input
                 class="chakra-input css-0"
                 data-testid="subDirectory-input"
+                dir="ltr"
                 id="field-_r_d_"
                 placeholder="twitter_media_harvest"
                 value="download"
@@ -1673,10 +1709,15 @@ exports[`unit test for GeneralOptions component test user behavior in chrome the
               <div
                 class="css-l4dkwv"
               >
-                tweetUser-1145141919810-02.jpg
+                <bdi
+                  dir="ltr"
+                >
+                  tweetUser-1145141919810-02.jpg
+                </bdi>
               </div>
               <div
-                class="css-98ydye"
+                class="css-lecq8k"
+                dir="ltr"
               >
                 <span
                   aria-describedby="DndDescribedBy-3"
@@ -1906,6 +1947,12 @@ exports[`unit test for GeneralOptions component test user behavior in chrome the
                 >
                   Translated&lt;options:general:filenameToken_Tweet Timestamp&gt;
                 </div>
+                <div
+                  class="css-1a5orfg"
+                  data-testid="pattern-token-tweet-content"
+                >
+                  Translated&lt;options:general:filenameToken_Tweet Content&gt;
+                </div>
               </div>
             </div>
           </div>
@@ -1938,15 +1985,16 @@ exports[`unit test for GeneralOptions component test user behavior in chrome the
               <p
                 class="chakra-text css-qljqz"
               >
-                Create sub-directory under the default download directory. Sub-directory can be seperated with "/".
+                Create sub-directory under the default download directory. Sub-directory can be separated with "/".
               </p>
                
               <input
                 class="chakra-input css-0"
                 data-testid="subDirectory-input"
+                dir="ltr"
                 id="field-_r_d_"
                 placeholder="twitter_media_harvest"
-                value="downloada-valid-dir"
+                value="a-valid-dir"
               />
             </div>
             <div
@@ -2198,10 +2246,15 @@ exports[`unit test for GeneralOptions component test user behavior in firefox th
               <div
                 class="css-l4dkwv"
               >
-                tweetUser-1145141919810-02.jpg
+                <bdi
+                  dir="ltr"
+                >
+                  tweetUser-1145141919810-02.jpg
+                </bdi>
               </div>
               <div
-                class="css-98ydye"
+                class="css-lecq8k"
+                dir="ltr"
               >
                 <span
                   aria-describedby="DndDescribedBy-4"
@@ -2431,6 +2484,12 @@ exports[`unit test for GeneralOptions component test user behavior in firefox th
                 >
                   Translated&lt;options:general:filenameToken_Tweet Timestamp&gt;
                 </div>
+                <div
+                  class="css-1a5orfg"
+                  data-testid="pattern-token-tweet-content"
+                >
+                  Translated&lt;options:general:filenameToken_Tweet Content&gt;
+                </div>
               </div>
             </div>
           </div>
@@ -2463,12 +2522,13 @@ exports[`unit test for GeneralOptions component test user behavior in firefox th
               <p
                 class="chakra-text css-qljqz"
               >
-                Create sub-directory under the default download directory. Sub-directory can be seperated with "/".
+                Create sub-directory under the default download directory. Sub-directory can be separated with "/".
               </p>
                
               <input
                 class="chakra-input css-0"
                 data-testid="subDirectory-input"
+                dir="ltr"
                 id="field-_r_l_"
                 placeholder="twitter_media_harvest"
                 value="download"
@@ -2723,10 +2783,15 @@ exports[`unit test for GeneralOptions component test user behavior in firefox th
               <div
                 class="css-l4dkwv"
               >
-                tweetUser-1145141919810-02.jpg
+                <bdi
+                  dir="ltr"
+                >
+                  tweetUser-1145141919810-02.jpg
+                </bdi>
               </div>
               <div
-                class="css-98ydye"
+                class="css-lecq8k"
+                dir="ltr"
               >
                 <span
                   aria-describedby="DndDescribedBy-4"
@@ -2956,6 +3021,12 @@ exports[`unit test for GeneralOptions component test user behavior in firefox th
                 >
                   Translated&lt;options:general:filenameToken_Tweet Timestamp&gt;
                 </div>
+                <div
+                  class="css-1a5orfg"
+                  data-testid="pattern-token-tweet-content"
+                >
+                  Translated&lt;options:general:filenameToken_Tweet Content&gt;
+                </div>
               </div>
             </div>
           </div>
@@ -2988,12 +3059,13 @@ exports[`unit test for GeneralOptions component test user behavior in firefox th
               <p
                 class="chakra-text css-qljqz"
               >
-                Create sub-directory under the default download directory. Sub-directory can be seperated with "/".
+                Create sub-directory under the default download directory. Sub-directory can be separated with "/".
               </p>
                
               <input
                 class="chakra-input css-0"
                 data-testid="subDirectory-input"
+                dir="ltr"
                 id="field-_r_l_"
                 placeholder="twitter_media_harvest"
                 value="download"
@@ -3247,10 +3319,15 @@ exports[`unit test for GeneralOptions component test user behavior in firefox th
               <div
                 class="css-l4dkwv"
               >
-                tweetUser-1145141919810-02.jpg
+                <bdi
+                  dir="ltr"
+                >
+                  tweetUser-1145141919810-02.jpg
+                </bdi>
               </div>
               <div
-                class="css-98ydye"
+                class="css-lecq8k"
+                dir="ltr"
               >
                 <span
                   aria-describedby="DndDescribedBy-4"
@@ -3480,6 +3557,12 @@ exports[`unit test for GeneralOptions component test user behavior in firefox th
                 >
                   Translated&lt;options:general:filenameToken_Tweet Timestamp&gt;
                 </div>
+                <div
+                  class="css-1a5orfg"
+                  data-testid="pattern-token-tweet-content"
+                >
+                  Translated&lt;options:general:filenameToken_Tweet Content&gt;
+                </div>
               </div>
             </div>
           </div>
@@ -3512,15 +3595,16 @@ exports[`unit test for GeneralOptions component test user behavior in firefox th
               <p
                 class="chakra-text css-qljqz"
               >
-                Create sub-directory under the default download directory. Sub-directory can be seperated with "/".
+                Create sub-directory under the default download directory. Sub-directory can be separated with "/".
               </p>
                
               <input
                 class="chakra-input css-0"
                 data-testid="subDirectory-input"
+                dir="ltr"
                 id="field-_r_l_"
                 placeholder="twitter_media_harvest"
-                value="downloada-valid-dira-valid-dir"
+                value="a-valid-dir"
               />
             </div>
             <div
@@ -3678,10 +3762,15 @@ exports[`unit test for TokenPanel component can drag & drop sortable token 1`] =
   <div
     class="css-l4dkwv"
   >
-    preview filename
+    <bdi
+      dir="ltr"
+    >
+      preview filename
+    </bdi>
   </div>
   <div
-    class="css-98ydye"
+    class="css-lecq8k"
+    dir="ltr"
   >
     <span
       aria-describedby="DndDescribedBy-0"
@@ -3860,10 +3949,15 @@ exports[`unit test for TokenPanel component can toggle token: after-enable 1`] =
   <div
     class="css-l4dkwv"
   >
-    preview filename
+    <bdi
+      dir="ltr"
+    >
+      preview filename
+    </bdi>
   </div>
   <div
-    class="css-98ydye"
+    class="css-lecq8k"
+    dir="ltr"
   >
     <span
       aria-describedby="DndDescribedBy-1"
@@ -4042,10 +4136,15 @@ exports[`unit test for TokenPanel component can toggle token: before-toggle 1`] 
   <div
     class="css-l4dkwv"
   >
-    preview filename
+    <bdi
+      dir="ltr"
+    >
+      preview filename
+    </bdi>
   </div>
   <div
-    class="css-98ydye"
+    class="css-lecq8k"
+    dir="ltr"
   >
     <span
       aria-describedby="DndDescribedBy-1"
@@ -4224,10 +4323,15 @@ exports[`unit test for TokenPanel component can toggle token: before-toggle 2`] 
   <div
     class="css-l4dkwv"
   >
-    preview filename
+    <bdi
+      dir="ltr"
+    >
+      preview filename
+    </bdi>
   </div>
   <div
-    class="css-98ydye"
+    class="css-lecq8k"
+    dir="ltr"
   >
     <span
       aria-describedby="DndDescribedBy-1"
