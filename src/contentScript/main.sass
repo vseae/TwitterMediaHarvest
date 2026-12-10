@@ -186,3 +186,10 @@ article
 
 .tweet-detail-actions.deck-harvest-actions > li
   width: 20% !important
+
+button[data-mh-media-label]
+  &::before
+    content: attr(data-mh-media-label)
+
+  > span:not([data-tab-underline])
+    display: none
