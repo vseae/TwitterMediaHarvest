@@ -32,7 +32,7 @@ export class BrowsedMediaPosts {
   collect(
     url: URL,
     root: ParentNode | null,
-    mediaTiles?: Map<HTMLElement, string>
+    mediaTiles?: Map<HTMLElement, BrowsedMediaPost>
   ) {
     const page = url.pathname.replace(/\/$/, '') + url.search
     if (this.page !== page) {
@@ -85,9 +85,9 @@ export class BrowsedMediaPosts {
         )
           continue
         const [, screenName, tweetId] = match
-        const thumbnail = getThumbnail(link)
-        mediaTiles?.set(tile, tweetId)
-        this.remember(link, { screenName, tweetId, thumbnail })
+        const post = { screenName, tweetId, thumbnail: getThumbnail(link) }
+        mediaTiles?.set(tile, post)
+        this.remember(link, post)
       }
     }
 

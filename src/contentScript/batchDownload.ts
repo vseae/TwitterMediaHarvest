@@ -4,33 +4,34 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { onDownloadHistoryChanged } from '#libs/downloadHistoryChanges'
+import type { BrowsedMediaPost } from '#libs/webExtMessage/messages/downloadTasks'
 import { mountBatchDownloadPanel } from './batchDownloadPanel'
 import { BrowsedMediaPosts, isBrowsedMediaPage } from './browsedMediaPosts'
 import { capturedMedia } from './captureResponse'
-import { MediaGridBadges } from './mediaGridBadges'
+import { MediaGridDownloads } from './mediaGridDownloads'
 import { isTwitter } from './utils/checker'
 
 function observeBrowsedMediaPosts() {
   const browsed = new BrowsedMediaPosts()
   const batchPanel = mountBatchDownloadPanel()
-  const badges = new MediaGridBadges()
+  const gridDownloads = new MediaGridDownloads()
   capturedMedia.addEventListener('cached', batchPanel.refreshMedia)
   onDownloadHistoryChanged(({ tweetId }) => {
-    badges.refresh(tweetId)
+    gridDownloads.refresh(tweetId)
     batchPanel.refreshMedia()
   })
 
   const snapshot = () => {
     const url = new URL(location.href)
     url.hash = ''
-    const mediaTiles = new Map<HTMLElement, string>()
+    const mediaTiles = new Map<HTMLElement, BrowsedMediaPost>()
     const posts = browsed.collect(
       url,
       document.querySelector('[data-testid="primaryColumn"]') ??
         document.querySelector('main'),
       mediaTiles
     )
-    badges.update(mediaTiles)
+    gridDownloads.update(mediaTiles)
     const result = { page: url.href, supported: isBrowsedMediaPage(url), posts }
     batchPanel.update(result)
     return result

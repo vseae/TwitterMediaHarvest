@@ -61,6 +61,11 @@ msgctxt "downloadTasks"
 msgid "Continue post lookup"
 msgstr "Continue post lookup"
 
+#: src/contentScript/mediaGridDownloads.ts:63
+msgctxt "downloadTasks"
+msgid "Download"
+msgstr "تنزيل"
+
 #: src/pages/app/DownloadTasks.tsx:154
 msgctxt "downloadTasks"
 msgid "Download batch"
@@ -76,7 +81,7 @@ msgctxt "downloadTasks"
 msgid "Download ready posts ({{count}})"
 msgstr "Download ready posts ({{count}})"
 
-#: src/contentScript/mediaGridBadges.ts:60
+#: src/contentScript/mediaGridDownloads.ts:69
 msgctxt "downloadTasks"
 msgid "Downloaded"
 msgstr "تم التنزيل"

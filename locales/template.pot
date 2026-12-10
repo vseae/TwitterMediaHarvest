@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Project-Id-Version: twitter-media-harvest (4.5.13)\n"
-"POT-Creation-Date: 2026-12-10 10:01+0800\n"
+"POT-Creation-Date: 2026-12-10 13:11+0800\n"
 
 msgctxt "app"
 msgid "appDesc"
@@ -52,6 +52,11 @@ msgctxt "downloadTasks"
 msgid "Continue post lookup"
 msgstr ""
 
+#: src/contentScript/mediaGridDownloads.ts:63
+msgctxt "downloadTasks"
+msgid "Download"
+msgstr ""
+
 #: src/pages/app/DownloadTasks.tsx:175
 msgctxt "downloadTasks"
 msgid "Download batch"
@@ -67,7 +72,7 @@ msgctxt "downloadTasks"
 msgid "Download ready posts ({{count}})"
 msgstr ""
 
-#: src/contentScript/mediaGridBadges.ts:60
+#: src/contentScript/mediaGridDownloads.ts:69
 msgctxt "downloadTasks"
 msgid "Downloaded"
 msgstr ""
