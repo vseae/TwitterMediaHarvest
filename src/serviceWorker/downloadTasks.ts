@@ -51,6 +51,10 @@ const inspect = async (id: number): Promise<DownloadTransfer> => {
           : 'downloading'
   return {
     state,
+    completedAt:
+      state === 'complete' && item.endTime
+        ? Date.parse(item.endTime)
+        : undefined,
     canResume: item.canResume,
     bytesReceived: item.bytesReceived,
     totalBytes: item.totalBytes,

@@ -356,6 +356,7 @@ export function mountBatchDownloadPanel() {
       } else if (snapshot.posts.length !== postCount) refreshMedia()
       postCount = snapshot.posts.length
       host.hidden = !snapshot.supported
+      if (snapshot.supported && !host.isConnected) document.body.append(host)
     },
   }
 }

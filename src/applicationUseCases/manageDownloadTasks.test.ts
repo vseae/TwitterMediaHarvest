@@ -257,3 +257,66 @@ test('saves a post once when its failed file is retried and all its media is com
   await manager.advance()
   expect(save).toHaveBeenCalledTimes(1)
 })
+
+test.each([
+  { attempt: 'a newly completed retry', alreadyRecorded: false },
+  {
+    attempt: 'a retry completed before reopening the list',
+    alreadyRecorded: true,
+  },
+])(
+  'clears earlier duplicate failures after $attempt',
+  async ({ alreadyRecorded }) => {
+    const groups = new Map<string, DownloadTaskGroup>()
+    const video = { ...file('video.mp4'), filename: '视频.mp4' }
+    const failed = { ...video, filename: '视频\u200D\uFE0F.mp4' }
+    const manager = new ManageDownloadTasks(
+      {
+        list: async () => structuredClone([...groups.values()]),
+        get: async id => structuredClone(groups.get(id)),
+        save: async group => {
+          groups.set(group.id, structuredClone(group))
+        },
+      },
+      {
+        start: async () => ({ state: 'downloading', downloadId: 1 }),
+        inspect: async () => ({ state: 'complete', completedAt: 30 }),
+        pause: jest.fn(),
+        resume: jest.fn(),
+      },
+      async () => 'session'
+    )
+    const now = jest.spyOn(Date, 'now').mockReturnValue(10)
+    try {
+      const successful = await manager.recordSingle([
+        alreadyRecorded
+          ? { ...video, state: 'complete', downloadId: 1 }
+          : { ...video, state: 'failed' },
+      ])
+      now.mockReturnValue(20)
+      const duplicate = await manager.recordSingle([
+        { ...failed, state: 'failed', error: 'Invalid filename' },
+      ])
+      const other = await manager.recordSingle([
+        { ...file('other.jpg'), state: 'failed' },
+      ])
+      if (!alreadyRecorded) {
+        expect((await manager.list()).map(group => group.id)).toContain(
+          duplicate
+        )
+        await manager.control(successful, 'retry')
+        await manager.advance()
+      }
+      now.mockReturnValue(40)
+      const later = await manager.recordSingle([{ ...video, state: 'failed' }])
+
+      const visible = await manager.list()
+      expect(visible.map(group => group.id)).toEqual([later, other, successful])
+      expect(
+        visible.find(group => group.id === successful)?.files[0].state
+      ).toBe('complete')
+    } finally {
+      now.mockRestore()
+    }
+  }
+)

@@ -24,6 +24,29 @@ const posts = [
   },
 ]
 
+test('restores the batch launcher after the page removes its host', () => {
+  const panel = mountBatchDownloadPanel()
+  const snapshot = { page, supported: true, posts }
+  panel.update(snapshot)
+
+  const host = document.querySelector<HTMLElement>('[data-mh-batch-download]')!
+  const launcher = host.shadowRoot!.querySelector('button[aria-controls]')
+  host.remove()
+
+  try {
+    panel.update(snapshot)
+    expect(document.querySelector('[data-mh-batch-download]')).toBe(host)
+    expect(launcher).toBeVisible()
+
+    panel.update(snapshot)
+    expect(document.querySelectorAll('[data-mh-batch-download]')).toHaveLength(
+      1
+    )
+  } finally {
+    host.remove()
+  }
+})
+
 test('downloads checked cached posts and looks up missing posts only on request', async () => {
   const send = jest
     .spyOn(runtime, 'sendMessage')

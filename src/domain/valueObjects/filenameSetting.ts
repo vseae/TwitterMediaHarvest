@@ -4,6 +4,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import PatternToken from '#enums/patternToken'
+import { sanitizeFilenameUnicode } from '#helpers/filename'
 import { propsExtractor } from '#utils/valuObject'
 import { ValueObject } from './base'
 import { TweetMediaFile } from './tweetMediaFile'
@@ -150,16 +151,17 @@ export class FilenameSetting extends ValueObject<FilenameSettingProps> {
 
 const sanitizeTweetContent = (mediaFile: TweetMediaFile): string => {
   const content = mediaFile.mapBy(props => props.tweetContent ?? '')
-  return content
-    .normalize('NFKD')
-    .slice(0, 70)
-    .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '')
-    .replace(/[\\/:*?"<>|]/g, '-')
-    .replace(/[\x00-\x1F\x7F]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/[. ]+$/, '')
-    .replace(/^(con|prn|aux|nul|com\d|lpt\d)$/i, 'file')
+  return (
+    sanitizeFilenameUnicode(content.normalize('NFKD').slice(0, 70))
+      .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, '')
+      .replace(/[\\/:*?"<>|]/g, '-')
+      // eslint-disable-next-line no-control-regex -- Strip ASCII control characters from filenames.
+      .replace(/[\x00-\x1F\x7F]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/[. ]+$/, '')
+      .replace(/^(con|prn|aux|nul|com\d|lpt\d)$/i, 'file')
+  )
 }
 
 /**

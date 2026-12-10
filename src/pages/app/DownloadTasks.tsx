@@ -10,6 +10,7 @@ import type {
 } from '#domain/valueObjects/downloadTask'
 import { getText as i18n } from '#libs/i18n'
 import { requestDownloadTasks } from '#libs/webExtMessage/messages/downloadTasks'
+import { PageNavigator } from '#pages/components/PageNavigator'
 import {
   Alert,
   AlertIcon,
@@ -27,6 +28,8 @@ import {
 } from '@chakra-ui/react'
 import React, { useEffect, useState } from 'react'
 
+const completedPageSize = 20
+
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : String(error)
 
@@ -39,6 +42,7 @@ const isCompleted = (group: DownloadTaskGroupView) =>
 
 export function DownloadTasks({ completed = false }: { completed?: boolean }) {
   const [groups, setGroups] = useState<DownloadTaskGroupView[]>()
+  const [page, setPage] = useState(1)
   const [loadError, setLoadError] = useState('')
   const [controlError, setControlError] = useState('')
   const [busy, setBusy] = useState<string>()
@@ -88,9 +92,18 @@ export function DownloadTasks({ completed = false }: { completed?: boolean }) {
     }
   }
 
-  const visibleGroups = groups?.filter(
+  const matchingGroups = groups?.filter(
     group => isCompleted(group) === completed
   )
+  const totalPages = Math.max(
+    1,
+    Math.ceil((matchingGroups?.length ?? 0) / completedPageSize)
+  )
+  const currentPage = Math.min(page, totalPages)
+  const pageStart = (currentPage - 1) * completedPageSize
+  const visibleGroups = completed
+    ? matchingGroups?.slice(pageStart, pageStart + completedPageSize)
+    : matchingGroups
 
   return (
     <Stack spacing={4}>
@@ -99,6 +112,14 @@ export function DownloadTasks({ completed = false }: { completed?: boolean }) {
       {!groups && !loadError && <Loading />}
       {visibleGroups?.length === 0 && (
         <Empty>{i18n('No download tasks yet.', 'downloadTasks')}</Empty>
+      )}
+      {completed && totalPages > 1 && (
+        <PageNavigator
+          currentPage={currentPage}
+          totalPages={totalPages}
+          prevPage={() => setPage(Math.max(1, currentPage - 1))}
+          nextPage={() => setPage(Math.min(totalPages, currentPage + 1))}
+        />
       )}
       {visibleGroups?.map(group => (
         <TaskGroup

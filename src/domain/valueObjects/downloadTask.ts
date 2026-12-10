@@ -31,6 +31,7 @@ export type DownloadTaskState =
 export type DownloadTransfer = {
   state: DownloadTaskState
   downloadId?: number
+  completedAt?: number
   canResume?: boolean
   error?: string
   bytesReceived?: number

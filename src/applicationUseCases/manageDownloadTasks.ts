@@ -16,6 +16,7 @@ import type {
   DownloadTaskTarget,
   DownloadTransfer,
 } from '#domain/valueObjects/downloadTask'
+import { sanitizeFilenameUnicode } from '#helpers/filename'
 
 type TaskStore = {
   list(): Promise<DownloadTaskGroup[]>
@@ -34,6 +35,13 @@ type BatchPreparation = { id?: string; total: number; posts?: DownloadPost[] }
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : String(error)
+
+const downloadKey = (file: DownloadTask) =>
+  JSON.stringify([
+    file.post.tweetId,
+    file.url,
+    sanitizeFilenameUnicode(file.filename),
+  ])
 
 export class ManageDownloadTasks {
   private pending: Promise<unknown> = Promise.resolve()
@@ -124,7 +132,7 @@ export class ManageDownloadTasks {
   list(): Promise<DownloadTaskGroupView[]> {
     return this.serialize(async () => {
       const session = await this.getSession()
-      const groups = await this.readGroups()
+      const groups = await this.withoutResolvedFailures(await this.readGroups())
       return groups.reverse().map(({ runSession, preparation, ...group }) => ({
         ...group,
         preparation: this.progressOf(group.id, preparation),
@@ -136,6 +144,55 @@ export class ManageDownloadTasks {
             )),
       }))
     })
+  }
+
+  private async withoutResolvedFailures(groups: DownloadTaskGroup[]) {
+    const failedGroups = groups.filter(
+      group =>
+        group.kind === 'single' &&
+        group.files.length > 0 &&
+        group.files.every(file => file.state === 'failed' && !file.saveAs)
+    )
+    if (!failedGroups.length) return groups
+
+    const failedKeys = new Set(
+      failedGroups.flatMap(group => group.files.map(downloadKey))
+    )
+    const completedAt = new Map<string, number>()
+    for (const group of groups) {
+      if (group.kind !== 'single') continue
+      let changed = false
+      for (const file of group.files) {
+        if (file.state !== 'complete' || file.saveAs) continue
+        const key = downloadKey(file)
+        if (!failedKeys.has(key)) continue
+        // Older tasks did not store the browser's completion time.
+        if (file.completedAt === undefined && file.downloadId !== undefined) {
+          const transfer = await this.transfer.inspect(file.downloadId)
+          if (transfer.completedAt !== undefined) {
+            file.completedAt = transfer.completedAt
+            changed = true
+          }
+        }
+        completedAt.set(
+          key,
+          Math.max(
+            completedAt.get(key) ?? 0,
+            file.completedAt ?? group.createdAt
+          )
+        )
+      }
+      if (changed) await this.store.save(group)
+    }
+
+    const resolved = new Set(
+      failedGroups.filter(group =>
+        group.files.every(
+          file => (completedAt.get(downloadKey(file)) ?? -1) >= group.createdAt
+        )
+      )
+    )
+    return groups.filter(group => !resolved.has(group))
   }
 
   control(id: string, action: DownloadTaskControl): Promise<void> {

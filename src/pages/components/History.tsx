@@ -26,6 +26,7 @@ import type {
 import useObjectURLRevoker from '#pages/hooks/useObjectURLRevoker'
 import { toErrorResult, toSuccessResult } from '#utils/result'
 import { SearchDownloadHistoryUseCase } from '../../applicationUseCases/searchDownloadHistory'
+import { PageNavigator } from './PageNavigator'
 import {
   Box,
   Button,
@@ -56,8 +57,6 @@ import React, {
   useRef,
 } from 'react'
 import {
-  BiChevronLeft,
-  BiChevronRight,
   BiDownload,
   BiFilm,
   BiImage,
@@ -65,6 +64,8 @@ import {
   BiRefresh,
 } from 'react-icons/bi'
 import { FaFileExport, FaFileImport } from 'react-icons/fa'
+
+export { PageNavigator } from './PageNavigator'
 
 type ItemActionsProps = {
   tweetId: string
@@ -290,47 +291,6 @@ export const lazyHandler = (lazyTime: number) => {
     timeout = setTimeout(handler, lazyTime)
   }
 }
-
-interface PageNavigatorProps {
-  nextPage: () => void
-  prevPage: () => void
-  currentPage: number
-  totalPages: number
-}
-
-export const PageNavigator = (props: PageNavigatorProps) => (
-  <HStack>
-    <IconButton
-      aria-label={i18n('Previous page', 'options:history')}
-      icon={
-        <Icon
-          boxSize={8}
-          as={BiChevronLeft}
-          _rtl={{ transform: 'scaleX(-1)' }}
-        />
-      }
-      onClick={props.prevPage}
-      background={'transparent'}
-      data-testid="table-nav-prevPage"
-    />
-    <Box minW={'8ch'} textAlign={'center'}>
-      <Text dir="ltr">{`${props.currentPage} / ${props.totalPages}`}</Text>
-    </Box>
-    <IconButton
-      aria-label={i18n('Next page', 'options:history')}
-      icon={
-        <Icon
-          boxSize={8}
-          as={BiChevronRight}
-          _rtl={{ transform: 'scaleX(-1)' }}
-        />
-      }
-      onClick={props.nextPage}
-      background={'transparent'}
-      data-testid="table-nav-nextPage"
-    />
-  </HStack>
-)
 
 interface HistoryTableActionBarProps {
   refresh: () => void

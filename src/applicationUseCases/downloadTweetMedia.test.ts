@@ -10,6 +10,7 @@ import { FilenameSetting } from '#domain/valueObjects/filenameSetting'
 import { AggregationToken } from '#domain/valueObjects/filenameSetting'
 import { Tweet } from '#domain/valueObjects/tweet'
 import { TweetInfo } from '#domain/valueObjects/tweetInfo'
+import { TweetMedia } from '#domain/valueObjects/tweetMedia'
 import { TweetUser } from '#domain/valueObjects/tweetUser'
 import PatternToken from '#enums/patternToken'
 import { MockTweetResponseCache } from '#mocks/caches/tweetResponseCache'
@@ -22,7 +23,6 @@ import { MockDownloadMediaFile } from '#mocks/useCases/downloadMediaFile'
 import { MockFetchTweetSolution } from '#mocks/useCases/fetchTweetSolution'
 import { toErrorResult, toSuccessResult } from '#utils/result'
 import { generateDownloadSettings } from '#utils/test/downloadSettings'
-import { generateTweet } from '#utils/test/tweet'
 import { DownloadTweetMedia } from './downloadTweetMedia'
 import type { DownloaderBuilderMap } from './downloadTweetMedia'
 
@@ -68,6 +68,16 @@ describe('DownloadTweetMedia', () => {
     images: [],
     videos: [],
   })
+  const mockTweetWithPhoto = new Tweet({
+    ...mockTweet.toJSON(),
+    images: [
+      new TweetMedia({
+        index: 0,
+        type: 'photo',
+        url: 'https://pbs.twimg.com/media/example.jpg',
+      }),
+    ],
+  })
 
   const mockTweetInfo = new TweetInfo({
     screenName: 'testuser',
@@ -106,7 +116,7 @@ describe('DownloadTweetMedia', () => {
   it('does not save download history when the post only has prepared files', async () => {
     jest
       .spyOn(mockTweetResponseCache, 'get')
-      .mockResolvedValueOnce(toSuccessResult(generateTweet()))
+      .mockResolvedValueOnce(toSuccessResult(mockTweetWithPhoto))
     const save = jest
       .spyOn(mockDownloadHistoryRepo, 'save')
       .mockResolvedValueOnce(undefined)
@@ -268,7 +278,7 @@ describe('DownloadTweetMedia', () => {
 
       const mockCacheGet = jest
         .spyOn(mockTweetResponseCache, 'get')
-        .mockResolvedValueOnce(toSuccessResult(generateTweet()))
+        .mockResolvedValueOnce(toSuccessResult(mockTweetWithPhoto))
 
       const mockSolutionProcess = jest.spyOn(
         mockNativeFetchTweetSolution,

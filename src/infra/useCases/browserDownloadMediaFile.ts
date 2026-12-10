@@ -10,10 +10,10 @@ import type {
   DownloadMediaFileUseCase,
 } from '#domain/useCases/downloadMediaFile'
 import { DownloadConfig } from '#domain/valueObjects/downloadConfig'
-import { DownloadTarget } from '#domain/valueObjects/downloadTarget'
 import type { DownloadTransfer } from '#domain/valueObjects/downloadTask'
 import type { TweetInfo } from '#domain/valueObjects/tweetInfo'
 import ConflictAction from '#enums/ConflictAction'
+import { sanitizeFilenameUnicode } from '#helpers/filename'
 import { downloadConfigToBrowserDownloadOptions } from '#mappers/downloadConfig'
 import { downloads, runtime } from 'webextension-polyfill'
 
@@ -39,23 +39,18 @@ export class BrowserDownloadMediaFile implements DownloadMediaFileUseCase {
     return this.#events
   }
 
-  private downloadTargetToConfig(target: DownloadTarget): DownloadConfig {
-    return new DownloadConfig({
-      conflictAction: ConflictAction.Overwrite,
-      saveAs: this.askWhereToSave,
-      ...target.mapBy(props => props),
-    })
-  }
-
   /**
    * @fires BrowserDownloadDispatched - When the download operation is dispatched successfully.
    * @fires BrowserDownloadFailed - When the download operation is failed.
    */
   async process(command: DownloadMediaFileCommand): Promise<DownloadTransfer> {
-    const config =
-      command.target instanceof DownloadTarget
-        ? this.downloadTargetToConfig(command.target)
-        : command.target
+    const target = command.target.toJSON()
+    const config = new DownloadConfig({
+      conflictAction: ConflictAction.Overwrite,
+      saveAs: this.askWhereToSave,
+      ...target,
+      filename: sanitizeFilenameUnicode(target.filename),
+    })
 
     let downloadId: number | undefined
     let failure: unknown

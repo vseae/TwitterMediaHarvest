@@ -190,7 +190,8 @@ describe('unit test for filename settings', () => {
     })
     const contentMediaFile = new TweetMediaFile({
       ...mediaFile.mapBy(props => props),
-      tweetContent: '  hello / world\nwith a very long title ' + 'x'.repeat(200),
+      tweetContent:
+        '  hello / world\nwith a very long title ' + 'x'.repeat(200),
     })
 
     const { serial: contentSerial } = contentMediaFile.mapBy(props => props)
@@ -198,9 +199,9 @@ describe('unit test for filename settings', () => {
       noDir: true,
     })
     expect(filename).toMatch(/^hello.*-\d{2}\.\w+$/)
-    expect(filename.endsWith(`-${String(contentSerial).padStart(2, '0')}${ext}`)).toBe(
-      true
-    )
+    expect(
+      filename.endsWith(`-${String(contentSerial).padStart(2, '0')}${ext}`)
+    ).toBe(true)
     expect(filename.length).toBeLessThan(100)
   })
 
@@ -215,9 +216,38 @@ describe('unit test for filename settings', () => {
       tweetContent: 'CON',
     })
 
-    expect(filenameSetting.makeFilename(contentMediaFile, { noDir: true })).toBe(
+    expect(
+      filenameSetting.makeFilename(contentMediaFile, { noDir: true })
+    ).toBe(
       `file-${String(contentMediaFile.mapBy(props => props.serial)).padStart(2, '0')}${ext}`
     )
+  })
+
+  it.each([
+    [
+      'a mermaid with a zero-width joiner',
+      '傻根🧜‍♀️@vivi99168',
+      '傻根@vivi99168',
+    ],
+    ['an emoji with a variation selector', '视频☀️预览', '视频预览'],
+    [
+      'an emoji cut off at the filename limit',
+      `${'照'.repeat(69)}🌟`,
+      '照'.repeat(69),
+    ],
+  ])('removes %s from the filename', (_, tweetContent, expectedContent) => {
+    const filenameSetting = new FilenameSetting({
+      ...baseSettings,
+      filenamePattern: [PatternToken.TweetContent, PatternToken.Serial],
+    })
+    const contentMediaFile = new TweetMediaFile({
+      ...mediaFile.mapBy(props => props),
+      tweetContent,
+    })
+
+    expect(
+      filenameSetting.makeFilename(contentMediaFile, { noDir: true })
+    ).toBe(`${expectedContent}-${String(serial).padStart(2, '0')}${ext}`)
   })
 
   it('should handle empty filename pattern', () => {
